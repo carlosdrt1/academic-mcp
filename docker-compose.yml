@@ -1,0 +1,119 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./scripts/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  library-migrate:
+    depends_on:
+      postgres:
+        condition: service_healthy
+    build:
+      context: ./apps/academic-platform
+      dockerfile: apps/library/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/library
+
+  napne-migrate:
+    depends_on:
+      postgres:
+        condition: service_healthy
+    build:
+      context: ./apps/academic-platform
+      dockerfile: apps/napne/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/napne
+
+  neabi-migrate:
+    depends_on:
+      postgres:
+        condition: service_healthy
+    build:
+      context: ./apps/academic-platform
+      dockerfile: apps/neabi/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/neabi
+
+  assistance-migrate:
+    depends_on:
+      postgres:
+        condition: service_healthy
+    build:
+      context: ./apps/academic-platform
+      dockerfile: apps/student-assistance/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/student_assistance
+
+  library-api:
+    depends_on:
+      library-migrate:
+        condition: service_completed_successfully
+    build:
+      context: ./apps/academic-platform
+      dockerfile: apps/library/Dockerfile
+      target: production
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/library
+    ports:
+      - "3001:3001"
+
+  napne-api:
+    depends_on:
+      napne-migrate:
+        condition: service_completed_successfully
+    build:
+      context: ./apps/academic-platform
+      dockerfile: apps/napne/Dockerfile
+      target: production
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/napne
+    ports:
+      - "3002:3002"
+
+  neabi-api:
+    depends_on:
+      neabi-migrate:
+        condition: service_completed_successfully
+    build:
+      context: ./apps/academic-platform
+      dockerfile: apps/neabi/Dockerfile
+      target: production
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/neabi
+    ports:
+      - "3003:3003"
+
+  assistance-api:
+    depends_on:
+      assistance-migrate:
+        condition: service_completed_successfully
+    build:
+      context: ./apps/academic-platform
+      dockerfile: apps/student-assistance/Dockerfile
+      target: production
+    environment:
+      PORT: 3004
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/student_assistance
+    ports:
+      - "3004:3004"
+
+volumes:
+  postgres_data:
