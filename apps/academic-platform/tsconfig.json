@@ -27,9 +27,6 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/academic-platform/tsconfig.app.json"
-    },
-    {
       "path": "./apps/neabi/tsconfig.app.json"
     },
     {
