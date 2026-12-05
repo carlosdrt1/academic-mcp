@@ -3,7 +3,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { FindEventsDto } from './dto/find-events.dto.js';
-import { UpdateEventdto } from './dto/update-event.dto.js';
+import { UpdateEventDto } from './dto/update-event.dto.js';
 
 @Injectable()
 export class EventsService {
@@ -53,7 +53,7 @@ export class EventsService {
     });
   }
 
-  async update(id: string, dto: UpdateEventdto) {
+  async update(id: string, dto: UpdateEventDto) {
     await this.findById(id);
     if (dto.projectId) await this.projectsService.findById(dto.projectId);
 

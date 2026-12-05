@@ -20,7 +20,7 @@ import {
   createProjectSchema,
 } from './dto/create-project.dto.js';
 import {
-  type UpdateprojectDto,
+  type UpdateProjectDto,
   updateProjectSchema,
 } from './dto/update-project.dto.js';
 
@@ -48,7 +48,7 @@ export class ProjectsController {
   @Patch(':id')
   async update(
     @Param('id') id: string,
-    @Body({ schema: updateProjectSchema }) data: UpdateprojectDto,
+    @Body({ schema: updateProjectSchema }) data: UpdateProjectDto,
   ) {
     return this.projectsService.update(id, data);
   }

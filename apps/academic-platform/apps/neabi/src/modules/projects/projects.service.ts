@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { FindProjectsDto } from './dto/find-projects.dto.js';
-import { UpdateprojectDto } from './dto/update-project.dto.js';
+import { UpdateProjectDto } from './dto/update-project.dto.js';
 
 @Injectable()
 export class ProjectsService {
@@ -47,7 +47,7 @@ export class ProjectsService {
     return project;
   }
 
-  async update(id: string, dto: UpdateprojectDto) {
+  async update(id: string, dto: UpdateProjectDto) {
     await this.findById(id);
 
     return this.prismaService.project.update({

@@ -17,7 +17,7 @@ import {
   createEventSchema,
 } from './dto/create-event.dto.js';
 import {
-  type UpdateEventdto,
+  type UpdateEventDto,
   updateEventSchema,
 } from './dto/update-event.dto.js';
 
@@ -43,7 +43,7 @@ export class EventsController {
   @Patch(':id')
   async update(
     @Param('id') id: string,
-    @Body({ schema: updateEventSchema }) data: UpdateEventdto,
+    @Body({ schema: updateEventSchema }) data: UpdateEventDto,
   ) {
     return this.eventsService.update(id, data);
   }
