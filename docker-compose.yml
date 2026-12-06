@@ -115,5 +115,24 @@ services:
     ports:
       - "3004:3004"
 
+  mcp-server:
+    depends_on:
+      - assistance-api
+      - neabi-api
+      - napne-api
+      - library-api
+    build:
+      context: ./apps/mcp-server
+      target: production
+    environment:
+      PORT: 3000
+      DESCRIPTION_TYPE: ${DESCRIPTION_TYPE:-concise}
+      LIBRARY_API_URL: http://library-api:3001
+      NAPNE_API_URL: http://napne-api:3002
+      NEABI_API_URL: http://neabi-api:3003
+      ASSISTANCE_API_URL: http://assistance-api:3004
+    ports:
+      - "3000:3000"
+
 volumes:
   postgres_data:
