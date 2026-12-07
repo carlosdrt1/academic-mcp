@@ -1,34 +1,52 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { LoansService } from './loans.service';
-import { CreateLoanDto } from './dto/create-loan.dto';
-import { UpdateLoanDto } from './dto/update-loan.dto';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { LoansService } from './loans.service.js';
+import {
+  type CreateLoanDto,
+  createLoanSchema,
+} from './dto/create-loan.dto.js';
+import {
+  type FindLoansDto,
+  findLoansSchema,
+} from './dto/find-loans.dto.js';
 
 @Controller('loans')
 export class LoansController {
   constructor(private readonly loansService: LoansService) {}
 
-  @Post()
-  create(@Body() createLoanDto: CreateLoanDto) {
-    return this.loansService.create(createLoanDto);
-  }
-
   @Get()
-  findAll() {
-    return this.loansService.findAll();
+  async getLoans(@Query({ schema: findLoansSchema }) query: FindLoansDto) {
+    return this.loansService.findAll(query);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.loansService.findOne(+id);
+  async getById(@Param('id') id: string) {
+    return this.loansService.findById(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateLoanDto: UpdateLoanDto) {
-    return this.loansService.update(+id, updateLoanDto);
+  @Post()
+  async create(@Body({ schema: createLoanSchema }) data: CreateLoanDto) {
+    return this.loansService.create(data);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.loansService.remove(+id);
+  @Patch(':id/return')
+  @HttpCode(HttpStatus.OK)
+  async returnLoan(@Param('id') id: string) {
+    return this.loansService.returnLoan(id);
+  }
+
+  @Patch(':id/cancel')
+  @HttpCode(HttpStatus.OK)
+  async cancel(@Param('id') id: string) {
+    return this.loansService.cancel(id);
   }
 }

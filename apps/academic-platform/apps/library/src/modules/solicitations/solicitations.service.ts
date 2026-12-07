@@ -1,26 +1,77 @@
-import { Injectable } from '@nestjs/common';
-import { CreateSolicitationDto } from './dto/create-solicitation.dto';
-import { UpdateSolicitationDto } from './dto/update-solicitation.dto';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { SolicitationStatus } from '../../generated/prisma/enums.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { CreateSolicitationDto } from './dto/create-solicitation.dto.js';
+import { FindSolicitationsDto } from './dto/find-solicitations.dto.js';
+import { UpdateSolicitationDto } from './dto/update-solicitation.dto.js';
 
 @Injectable()
 export class SolicitationsService {
-  create(createSolicitationDto: CreateSolicitationDto) {
-    return 'This action adds a new solicitation';
+  constructor(private readonly prismaService: PrismaService) {}
+
+  async create(dto: CreateSolicitationDto) {
+    return this.prismaService.solicitation.create({
+      data: dto,
+    });
   }
 
-  findAll() {
-    return `This action returns all solicitations`;
+  async findAll(dto: FindSolicitationsDto) {
+    return this.prismaService.solicitation.findMany({
+      where: {
+        status: dto?.status,
+        requestingSector: dto?.requestingSector
+          ? { contains: dto.requestingSector, mode: 'insensitive' }
+          : undefined,
+        requesterId: dto?.requesterId,
+        campusId: dto?.campusId,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} solicitation`;
+  async findById(id: string) {
+    const solicitation = await this.prismaService.solicitation.findUnique({
+      where: { id },
+    });
+
+    if (!solicitation) {
+      throw new NotFoundException('Solicitation not found');
+    }
+
+    return solicitation;
   }
 
-  update(id: number, updateSolicitationDto: UpdateSolicitationDto) {
-    return `This action updates a #${id} solicitation`;
+  async update(id: string, dto: UpdateSolicitationDto) {
+    await this.findById(id);
+
+    return this.prismaService.solicitation.update({
+      where: { id },
+      data: dto,
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} solicitation`;
+  async updateStatus(id: string, status: SolicitationStatus) {
+    const solicitation = await this.findById(id);
+
+    const terminalStatuses: SolicitationStatus[] = [
+      SolicitationStatus.FULFILLED,
+      SolicitationStatus.REJECTED,
+      SolicitationStatus.CANCELLED,
+    ];
+
+    if (terminalStatuses.includes(solicitation.status)) {
+      throw new BadRequestException(
+        'A solicitation in a final status cannot be changed',
+      );
+    }
+
+    return this.prismaService.solicitation.update({
+      where: { id },
+      data: { status },
+    });
   }
 }

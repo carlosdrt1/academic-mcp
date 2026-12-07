@@ -1,4 +1,8 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateSolicitationDto } from './create-solicitation.dto';
+import z from 'zod';
+import { createSolicitationSchema } from './create-solicitation.dto.js';
 
-export class UpdateSolicitationDto extends PartialType(CreateSolicitationDto) {}
+export const updateSolicitationSchema = createSolicitationSchema
+  .omit({ campusId: true })
+  .partial();
+
+export type UpdateSolicitationDto = z.infer<typeof updateSolicitationSchema>;

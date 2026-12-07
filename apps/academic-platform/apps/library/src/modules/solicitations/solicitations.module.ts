@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SolicitationsService } from './solicitations.service';
-import { SolicitationsController } from './solicitations.controller';
+import { SolicitationsController } from './solicitations.controller.js';
+import { SolicitationsService } from './solicitations.service.js';
 
 @Module({
   controllers: [SolicitationsController],

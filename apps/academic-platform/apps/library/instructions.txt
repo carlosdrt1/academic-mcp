@@ -1,6 +1,6 @@
-Método	Endpoint	Descrição
-POST	/materials	Cadastrar material
-GET	/materials	Listar materiais
-GET	/materials/:id	Buscar material por ID
+Método	Endpoint	    Descrição
+POST	/materials	    Cadastrar material
+GET	    /materials	    Listar materiais
+GET	    /materials/:id	Buscar material por ID
 PATCH	/materials/:id	Atualizar informações
 DELETE	/materials/:id	Remover material

@@ -1,4 +1,8 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateMaterialDto } from './create-material.dto.js';
+import z from 'zod';
+import { createMaterialSchema } from './create-material.dto.js';
 
-export class UpdateMaterialDto extends PartialType(CreateMaterialDto) {}
+export const updateMaterialSchema = createMaterialSchema
+  .omit({ availableQuantity: true })
+  .partial();
+
+export type UpdateMaterialDto = z.infer<typeof updateMaterialSchema>;
