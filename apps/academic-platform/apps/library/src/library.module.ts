@@ -4,6 +4,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { createLoggerConfig } from '@app/common';
 import { PrismaModule } from './database/prisma.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { MaterialsModule } from './modules/materials/materials.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { HealthModule } from './modules/health/health.module.js';
     }),
     PrismaModule,
     HealthModule,
+    MaterialsModule,
   ],
 })
 export class LibraryModule {}
