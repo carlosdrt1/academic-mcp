@@ -3,10 +3,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { LoanStatus } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { CreateLoanDto } from './dto/create-loan.dto.js';
 import { FindLoansDto } from './dto/find-loans.dto.js';
+import { LoanStatus } from '../../generated/prisma/index.js';
 
 @Injectable()
 export class LoansService {

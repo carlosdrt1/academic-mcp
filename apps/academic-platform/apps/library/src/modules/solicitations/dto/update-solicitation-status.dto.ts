@@ -1,5 +1,5 @@
 import z from 'zod';
-import { SolicitationStatus } from '../../../generated/prisma/enums.js';
+import { SolicitationStatus } from '../../../generated/prisma/index.js';
 
 export const updateSolicitationStatusSchema = z.strictObject({
   status: z.enum(SolicitationStatus),

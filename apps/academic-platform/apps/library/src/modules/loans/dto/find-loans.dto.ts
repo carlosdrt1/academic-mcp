@@ -1,5 +1,5 @@
 import z from 'zod';
-import { LoanStatus } from '../../../generated/prisma/enums.js';
+import { LoanStatus } from '../../../generated/prisma/index.js';
 
 export const findLoansSchema = z
   .strictObject({
