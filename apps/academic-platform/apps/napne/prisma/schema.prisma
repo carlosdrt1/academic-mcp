@@ -1,13 +1,95 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum TechnologyStatus {
+  AVAILABLE
+  IN_USE
+  UNDER_MAINTENANCE
+  UNAVAILABLE
+}
+
+enum RequestPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum RequestStatus {
+  OPEN
+  UNDER_REVIEW
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model AssistiveTechnology {
+  id                 String           @id @default(uuid()) @db.Uuid
+  name               String
+  description        String           @db.Text
+  type               String
+  quantity           Int              @default(1)
+  availableQuantity  Int              @default(1)
+  status             TechnologyStatus @default(AVAILABLE)
+
+  campusId           String           @default("acopiara")
+
+  requests           Request[]
+
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([campusId])
+  @@index([type])
+  @@index([status])
+  @@map("assistive_technologies")
+}
+
+model Request {
+  id             String          @id @default(uuid()) @db.Uuid
+  title          String
+  description    String          @db.Text
+  category       String
+  priority       RequestPriority @default(MEDIUM)
+  status         RequestStatus   @default(OPEN)
+
+  campusId       String          @default("acopiara")
+  requesterId    String?
+  technologyId   String?         @db.Uuid
+  technology     AssistiveTechnology? @relation(fields: [technologyId], references: [id], onDelete: Restrict)
+
+  followUps      FollowUp[]
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([campusId])
+  @@index([status])
+  @@index([priority])
+  @@index([technologyId])
+  @@map("requests")
+}
+
+model FollowUp {
+  id            String   @id @default(uuid()) @db.Uuid
+  description   String   @db.Text
+  outcome       String?
+  date          DateTime @default(now())
+  responsibleId String?
+  status        String   @default("RECORDED")
+
+  requestId     String   @db.Uuid
+  request       Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+
+  @@index([requestId])
+  @@index([date])
+  @@map("follow_ups")
 }

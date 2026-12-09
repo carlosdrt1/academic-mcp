@@ -13,6 +13,7 @@
     "db:migrate:neabi": "prisma migrate dev --config apps/neabi/prisma7.config.ts",
     "db:generate:napne": "prisma generate --config apps/napne/prisma7.config.ts",
     "db:migrate:napne": "prisma migrate dev --config apps/napne/prisma7.config.ts",
+    "prisma:seed:napne": "tsx apps/napne/prisma/seed.ts --config apps/napne/prisma7.config.ts",
     "db:generate:library": "prisma generate --config apps/library/prisma7.config.ts",
     "db:migrate:library": "prisma migrate dev --config apps/library/prisma7.config.ts",
     "prisma:seed:library": "tsx apps/library/prisma/seed.ts --config apps/library/prisma7.config.ts",
