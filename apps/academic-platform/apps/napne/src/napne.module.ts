@@ -4,6 +4,8 @@ import { LoggerModule } from 'nestjs-pino';
 import { createLoggerConfig } from '@app/common';
 import { PrismaModule } from './database/prisma.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { TechnologiesModule } from './modules/technologies/technologies.module.js';
+import { RequestsModule } from './modules/requests/requests.module.js';
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { HealthModule } from './modules/health/health.module.js';
     }),
     PrismaModule,
     HealthModule,
+    TechnologiesModule,
+    RequestsModule,
   ],
 })
 export class NapneModule {}
