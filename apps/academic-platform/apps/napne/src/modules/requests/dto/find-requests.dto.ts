@@ -2,7 +2,7 @@ import z from 'zod';
 import {
   RequestPriority,
   RequestStatus,
-} from '../../../generated/prisma/index.js';
+} from '../../../generated/prisma/enums.js';
 
 export const findRequestsSchema = z
   .strictObject({

@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
-import { RequestStatus } from '../../generated/prisma/index.js';
+import { RequestStatus } from '../../generated/prisma/enums.js';
 import { CreateRequestDto } from './dto/create-request.dto.js';
 import { FindRequestsDto } from './dto/find-requests.dto.js';
 import { CreateFollowUpDto } from './dto/create-follow-up.dto.js';

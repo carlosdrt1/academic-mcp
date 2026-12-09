@@ -7,7 +7,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { CreateSolicitationDto } from './dto/create-solicitation.dto.js';
 import { FindSolicitationsDto } from './dto/find-solicitations.dto.js';
 import { UpdateSolicitationDto } from './dto/update-solicitation.dto.js';
-import { SolicitationStatus } from '../../generated/prisma/index.js';
+import { SolicitationStatus } from '../../generated/prisma/enums.js';
 
 @Injectable()
 export class SolicitationsService {

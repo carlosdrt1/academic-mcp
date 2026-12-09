@@ -4,6 +4,8 @@ import { McpModule } from '@nestjs/mcp';
 import { NeabiModule } from './modules/neabi/neabi.module.js';
 import { LoggerModule } from 'nestjs-pino';
 import { AssistanceModule } from './modules/student-assistance/assistance.module.js';
+import { LibraryModule } from './modules/library/library.module.js';
+import { NapneModule } from './modules/napne/napne.module.js';
 
 @Module({
   imports: [
@@ -44,6 +46,8 @@ import { AssistanceModule } from './modules/student-assistance/assistance.module
     }),
     NeabiModule,
     AssistanceModule,
+    LibraryModule,
+    NapneModule,
   ],
 })
 export class AppModule {}
