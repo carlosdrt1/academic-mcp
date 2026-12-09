@@ -1,8 +1,90 @@
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum LoanStatus {
+  ACTIVE
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
+
+enum SolicitationStatus {
+  OPEN
+  UNDER_REVIEW
+  FULFILLED
+  REJECTED
+  CANCELLED
+}
+
+model Material {
+  id                 String   @id @default(uuid()) @db.Uuid
+  title              String
+  author             String?
+  category           String
+  type               String?
+  description        String?  @db.Text
+  accessibleFormat   String?
+
+  totalQuantity      Int      @default(1)
+  availableQuantity  Int      @default(1)
+
+  campusId           String   @default("acopiara")
+
+  loans              Loan[]
+
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([campusId])
+  @@index([title])
+  @@index([category])
+  @@index([accessibleFormat])
+  @@map("materiais")
+}
+
+model Loan {
+  id             String     @id @default(uuid()) @db.Uuid
+  userId         String
+  loanDate       DateTime   @default(now())
+  dueDate        DateTime
+  returnedAt     DateTime?
+  status         LoanStatus @default(ACTIVE)
+
+  materialId     String     @db.Uuid
+  material       Material   @relation(fields: [materialId], references: [id])
+
+  campusId       String     @default("acopiara")
+
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([userId])
+  @@index([materialId])
+  @@index([status])
+  @@map("loans")
+}
+
+model Solicitation {
+  id               String             @id @default(uuid()) @db.Uuid
+  title            String
+  description      String             @db.Text
+  requestingSector String
+  requesterId      String?
+  status           SolicitationStatus @default(OPEN)
+
+  campusId         String             @default("acopiara")
+
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([campusId])
+  @@index([status])
+  @@index([requestingSector])
+  @@map("solicitations")
 }
