@@ -15,6 +15,7 @@
     "db:migrate:napne": "prisma migrate dev --config apps/napne/prisma7.config.ts",
     "db:generate:library": "prisma generate --config apps/library/prisma7.config.ts",
     "db:migrate:library": "prisma migrate dev --config apps/library/prisma7.config.ts",
+    "prisma:seed:library": "tsx apps/library/prisma/seed.ts --config apps/library/prisma7.config.ts",
     "db:generate:assistance": "prisma generate --config apps/student-assistance/prisma7.config.ts",
     "db:migrate:assistance": "prisma migrate dev --config apps/student-assistance/prisma7.config.ts",
     "db:migrate:all": "npm run db:migrate:neabi && npm run db:migrate:napne && npm run db:migrate:library && npm run db:migrate:assistance",
