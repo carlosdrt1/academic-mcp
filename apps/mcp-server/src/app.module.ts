@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { McpModule } from '@nestjs/mcp';
 import { NeabiModule } from './modules/neabi/neabi.module.js';
 import { LoggerModule } from 'nestjs-pino';
+import { AssistanceModule } from './modules/student-assistance/assistance.module.js';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { LoggerModule } from 'nestjs-pino';
       }),
     }),
     NeabiModule,
+    AssistanceModule,
   ],
 })
 export class AppModule {}
