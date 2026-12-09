@@ -1,5 +1,5 @@
 import z from 'zod';
-import { RequestPriority } from '../../../generated/prisma/index.js';
+import { RequestPriority } from '../../../generated/prisma/enums.js';
 
 export const createRequestSchema = z.strictObject({
   title: z.string().min(3),

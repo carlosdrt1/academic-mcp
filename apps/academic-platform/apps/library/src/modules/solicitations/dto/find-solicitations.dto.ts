@@ -1,5 +1,5 @@
 import z from 'zod';
-import { SolicitationStatus } from '../../../generated/prisma/index.js';
+import { SolicitationStatus } from '../../../generated/prisma/enums.js';
 
 export const findSolicitationsSchema = z
   .strictObject({

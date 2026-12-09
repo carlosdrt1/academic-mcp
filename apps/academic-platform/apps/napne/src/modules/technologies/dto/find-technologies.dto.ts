@@ -1,5 +1,5 @@
 import z from 'zod';
-import { TechnologyStatus } from '../../../generated/prisma/index.js';
+import { TechnologyStatus } from '../../../generated/prisma/enums.js';
 
 export const findTechnologiesSchema = z
   .strictObject({
