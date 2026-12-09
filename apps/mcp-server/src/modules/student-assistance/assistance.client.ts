@@ -5,7 +5,7 @@ import {
 } from '@nestjs/http-client';
 import { FindAidCallsDto } from './dto/find-aid-call.dto.js';
 import { AidCall } from './types/aid-call.types.js';
-import { NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateAidCallDto } from './dto/create-aid-call.dto.js';
 import { UpdateAidCallDto } from './dto/update-aid-call.dto.js';
 import { SubmitApplicationDto } from './dto/submit-application.dto.js';
@@ -13,6 +13,7 @@ import { Application } from './types/application.types.js';
 import { FindApplicationsDto } from './dto/find-applications.dto.js';
 import { UpdateApplicationStatusDto } from './dto/update-application-status.dto.js';
 
+@Injectable()
 export class AssistanceApiClient {
   constructor(private readonly http: HttpClient) {}
 
