@@ -26,9 +26,22 @@ async function main() {
   await prisma.request.deleteMany();
   await prisma.assistiveTechnology.deleteMany();
 
+  const technologyIds = {
+    technology1: crypto.randomUUID(),
+    technology2: crypto.randomUUID(),
+    technology3: crypto.randomUUID(),
+    technology4: crypto.randomUUID(),
+  } as const;
+
+  const requestIds = {
+    request1: crypto.randomUUID(),
+    request2: crypto.randomUUID(),
+    request3: crypto.randomUUID(),
+  } as const;
+
   const technologies = [
     {
-      id: 'a1000000-0000-4000-8000-000000000001',
+      id: technologyIds.technology1,
       name: 'Leitor de tela',
       description: 'Software de leitura de conteúdo exibido na tela.',
       type: 'SCREEN_READER',
@@ -38,7 +51,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'a1000000-0000-4000-8000-000000000002',
+      id: technologyIds.technology2,
       name: 'Teclado ampliado',
       description: 'Teclado com teclas ampliadas para facilitar a identificação e o uso.',
       type: 'ADAPTED_KEYBOARD',
@@ -48,7 +61,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'a1000000-0000-4000-8000-000000000003',
+      id: technologyIds.technology3,
       name: 'Ampliador eletrônico',
       description: 'Equipamento para ampliação de textos e outros materiais impressos.',
       type: 'SCREEN_MAGNIFIER',
@@ -58,7 +71,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'a1000000-0000-4000-8000-000000000004',
+      id: technologyIds.technology4,
       name: 'Mouse adaptado',
       description: 'Dispositivo apontador adaptado para diferentes formas de interação.',
       type: 'ADAPTED_MOUSE',
@@ -73,7 +86,7 @@ async function main() {
 
   const requests = [
     {
-      id: 'b2000000-0000-4000-8000-000000000001',
+      id: requestIds.request1,
       title: 'Disponibilização de leitor de tela',
       description: 'Solicitação de recurso de leitura de tela para apoiar o acesso aos materiais digitais.',
       category: 'SOFTWARE_ACESSIVEL',
@@ -81,10 +94,10 @@ async function main() {
       status: RequestStatus.OPEN,
       campusId: 'acopiara',
       requesterId: 'student-001',
-      technologyId: 'a1000000-0000-4000-8000-000000000001',
+      technologyId: technologyIds.technology1,
     },
     {
-      id: 'b2000000-0000-4000-8000-000000000002',
+      id: requestIds.request2,
       title: 'Avaliação de recurso de ampliação',
       description: 'Demanda para avaliar a disponibilidade de recurso de ampliação de materiais.',
       category: 'RECURSO_DE_AMPLIACAO',
@@ -92,10 +105,10 @@ async function main() {
       status: RequestStatus.UNDER_REVIEW,
       campusId: 'acopiara',
       requesterId: 'staff-001',
-      technologyId: 'a1000000-0000-4000-8000-000000000003',
+      technologyId: technologyIds.technology3,
     },
     {
-      id: 'b2000000-0000-4000-8000-000000000003',
+      id: requestIds.request3,
       title: 'Acompanhamento de uso de teclado adaptado',
       description: 'Registro de acompanhamento operacional do uso de tecnologia assistiva.',
       category: 'ACOMPANHAMENTO_DE_USO',
@@ -103,7 +116,7 @@ async function main() {
       status: RequestStatus.IN_PROGRESS,
       campusId: 'acopiara',
       requesterId: 'staff-002',
-      technologyId: 'a1000000-0000-4000-8000-000000000002',
+      technologyId: technologyIds.technology2,
     },
   ];
 
@@ -112,31 +125,31 @@ async function main() {
   await prisma.followUp.createMany({
     data: [
       {
-        id: 'c3000000-0000-4000-8000-000000000001',
+        id: crypto.randomUUID(),
         description: 'Demanda recebida e encaminhada para avaliação da equipe responsável.',
         outcome: 'Avaliação inicial agendada.',
         date: new Date('2026-12-02T13:00:00.000Z'),
         responsibleId: 'staff-001',
         status: 'SCHEDULED',
-        requestId: 'b2000000-0000-4000-8000-000000000001',
+        requestId: requestIds.request1,
       },
       {
-        id: 'c3000000-0000-4000-8000-000000000002',
+        id: crypto.randomUUID(),
         description: 'Verificação da disponibilidade do equipamento no campus.',
         outcome: 'Equipamento encaminhado para manutenção.',
         date: new Date('2026-12-03T14:30:00.000Z'),
         responsibleId: 'staff-002',
         status: 'RECORDED',
-        requestId: 'b2000000-0000-4000-8000-000000000002',
+        requestId: requestIds.request2,
       },
       {
-        id: 'c3000000-0000-4000-8000-000000000003',
+        id: crypto.randomUUID(),
         description: 'Registro de acompanhamento do uso do recurso disponibilizado.',
         outcome: 'Acompanhamento continuará conforme necessidade operacional.',
         date: new Date('2026-12-04T10:00:00.000Z'),
         responsibleId: 'staff-003',
         status: 'RECORDED',
-        requestId: 'b2000000-0000-4000-8000-000000000003',
+        requestId: requestIds.request3,
       },
     ],
   });

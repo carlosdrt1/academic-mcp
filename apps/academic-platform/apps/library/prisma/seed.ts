@@ -27,9 +27,18 @@ async function main() {
   await prisma.solicitation.deleteMany();
   await prisma.material.deleteMany();
 
+  const materialIds = {
+    material1: crypto.randomUUID(),
+    material2: crypto.randomUUID(),
+    material3: crypto.randomUUID(),
+    material4: crypto.randomUUID(),
+    material5: crypto.randomUUID(),
+    material6: crypto.randomUUID(),
+  } as const;
+
   const materials = [
     {
-      id: 'a1000000-0000-4000-8000-000000000001',
+      id: materialIds.material1,
       title: 'Introdução à Programação',
       author: 'Robert C. Martin',
       category: 'Tecnologia',
@@ -42,7 +51,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'a1000000-0000-4000-8000-000000000002',
+      id: materialIds.material2,
       title: 'Algoritmos e Estruturas de Dados',
       author: 'Thomas H. Cormen',
       category: 'Tecnologia',
@@ -55,7 +64,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'a1000000-0000-4000-8000-000000000003',
+      id: materialIds.material3,
       title: 'Acessibilidade na Educação',
       author: 'Maria Teresa Eglér Mantoan',
       category: 'Educação',
@@ -68,7 +77,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'a1000000-0000-4000-8000-000000000004',
+      id: materialIds.material4,
       title: 'Manual de Normalização Acadêmica',
       author: 'Biblioteca IFCE',
       category: 'Pesquisa',
@@ -81,7 +90,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'a1000000-0000-4000-8000-000000000005',
+      id: materialIds.material5,
       title: 'Fundamentos de Redes de Computadores',
       author: 'Andrew S. Tanenbaum',
       category: 'Tecnologia',
@@ -94,7 +103,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'a1000000-0000-4000-8000-000000000006',
+      id: materialIds.material6,
       title: 'Guia de Leitura Acessível',
       author: null,
       category: 'Acessibilidade',
@@ -114,45 +123,45 @@ async function main() {
 
   const loans = [
     {
-      id: 'b2000000-0000-4000-8000-000000000001',
+      id: crypto.randomUUID(),
       userId: 'student-001',
-      materialId: 'a1000000-0000-4000-8000-000000000001',
+      materialId: materialIds.material1,
       loanDate: new Date('2026-12-01T09:00:00.000Z'),
       dueDate: new Date('2026-12-15T23:59:00.000Z'),
       status: LoanStatus.ACTIVE,
       campusId: 'acopiara',
     },
     {
-      id: 'b2000000-0000-4000-8000-000000000002',
+      id: crypto.randomUUID(),
       userId: 'student-002',
-      materialId: 'a1000000-0000-4000-8000-000000000001',
+      materialId: materialIds.material1,
       loanDate: new Date('2026-12-02T10:00:00.000Z'),
       dueDate: new Date('2026-12-16T23:59:00.000Z'),
       status: LoanStatus.ACTIVE,
       campusId: 'acopiara',
     },
     {
-      id: 'b2000000-0000-4000-8000-000000000003',
+      id: crypto.randomUUID(),
       userId: 'student-003',
-      materialId: 'a1000000-0000-4000-8000-000000000001',
+      materialId: materialIds.material1,
       loanDate: new Date('2026-11-10T09:00:00.000Z'),
       dueDate: new Date('2026-11-20T23:59:00.000Z'),
       status: LoanStatus.OVERDUE,
       campusId: 'acopiara',
     },
     {
-      id: 'b2000000-0000-4000-8000-000000000004',
+      id: crypto.randomUUID(),
       userId: 'student-004',
-      materialId: 'a1000000-0000-4000-8000-000000000002',
+      materialId: materialIds.material2,
       loanDate: new Date('2026-12-03T13:00:00.000Z'),
       dueDate: new Date('2026-12-17T23:59:00.000Z'),
       status: LoanStatus.ACTIVE,
       campusId: 'acopiara',
     },
     {
-      id: 'b2000000-0000-4000-8000-000000000005',
+      id: crypto.randomUUID(),
       userId: 'student-005',
-      materialId: 'a1000000-0000-4000-8000-000000000003',
+      materialId: materialIds.material3,
       loanDate: new Date('2026-10-01T09:00:00.000Z'),
       dueDate: new Date('2026-10-15T23:59:00.000Z'),
       returnedAt: new Date('2026-10-12T14:30:00.000Z'),
@@ -160,9 +169,9 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'b2000000-0000-4000-8000-000000000006',
+      id: crypto.randomUUID(),
       userId: 'student-006',
-      materialId: 'a1000000-0000-4000-8000-000000000004',
+      materialId: materialIds.material4,
       loanDate: new Date('2026-11-01T09:00:00.000Z'),
       dueDate: new Date('2026-11-15T23:59:00.000Z'),
       status: LoanStatus.CANCELLED,
@@ -176,7 +185,7 @@ async function main() {
 
   const solicitations = [
     {
-      id: 'c3000000-0000-4000-8000-000000000001',
+      id: crypto.randomUUID(),
       title: 'Aquisição de livros de programação',
       description:
         'Solicitação de novos títulos de programação para atender às disciplinas dos cursos de tecnologia.',
@@ -186,7 +195,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'c3000000-0000-4000-8000-000000000002',
+      id: crypto.randomUUID(),
       title: 'Disponibilização de materiais em PDF',
       description:
         'Solicitação para ampliar a quantidade de materiais digitais acessíveis aos estudantes.',
@@ -196,7 +205,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'c3000000-0000-4000-8000-000000000003',
+      id: crypto.randomUUID(),
       title: 'Reposição de exemplares de algoritmos',
       description:
         'Solicitação de reposição de exemplares para atender à demanda de empréstimos.',
@@ -206,7 +215,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'c3000000-0000-4000-8000-000000000004',
+      id: crypto.randomUUID(),
       title: 'Aquisição de livros de literatura',
       description:
         'Solicitação de aquisição de obras literárias para o acervo da biblioteca.',
@@ -216,7 +225,7 @@ async function main() {
       campusId: 'acopiara',
     },
     {
-      id: 'c3000000-0000-4000-8000-000000000005',
+      id: crypto.randomUUID(),
       title: 'Adequação do espaço de leitura',
       description:
         'Solicitação de avaliação e melhoria do espaço destinado à leitura e estudo.',

@@ -69,7 +69,7 @@ async function main() {
       title: 'Letramento Racial e Direitos Humanos',
       description:
         'Grupo de estudos voltado à compreensão do racismo, das desigualdades sociais, das políticas de ações afirmativas e dos direitos humanos, incentivando a formação crítica da comunidade acadêmica.',
-      type: ProjectType.TEACH,
+      type: ProjectType.RESEARCH,
       status: ProjectStatus.COMPLETED,
       startDate: new Date('2025-03-01T08:00:00'),
       endDate: new Date('2025-11-30T18:00:00'),

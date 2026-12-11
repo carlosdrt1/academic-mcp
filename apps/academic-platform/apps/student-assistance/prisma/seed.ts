@@ -40,7 +40,7 @@ async function main() {
   const aidCalls = [
     {
       id: aidCallIds.call001,
-      title: 'Edital de Auxílio Formação 2026.2',
+      title: 'Auxílio Formação 2026.2',
       modality: 'AUXILIO_FORMACAO',
       status: CallStatus.OPEN,
       openAt: new Date('2026-12-01T08:00:00'),
@@ -48,7 +48,7 @@ async function main() {
     },
     {
       id: aidCallIds.call002,
-      title: 'Edital de Auxílio Transporte - Campus Fortaleza',
+      title: 'Auxílio Transporte - Campus Fortaleza',
       modality: 'AUXILIO_TRANSPORTE',
       status: CallStatus.OPEN,
       openAt: new Date('2026-11-20T08:00:00'),
@@ -56,7 +56,7 @@ async function main() {
     },
     {
       id: aidCallIds.call003,
-      title: 'Edital de Auxílio Moradia 2026',
+      title: 'Auxílio Moradia 2026',
       modality: 'AUXILIO_MORADIA',
       status: CallStatus.CLOSED,
       openAt: new Date('2026-03-01T08:00:00'),
@@ -64,7 +64,7 @@ async function main() {
     },
     {
       id: aidCallIds.call004,
-      title: 'Edital de Auxílio Alimentação',
+      title: 'Auxílio Alimentação',
       modality: 'AUXILIO_ALIMENTACAO',
       status: CallStatus.OPEN,
       openAt: new Date('2026-12-05T08:00:00'),
@@ -72,7 +72,7 @@ async function main() {
     },
     {
       id: aidCallIds.call005,
-      title: 'Edital de Auxílio Emergencial Estudantil',
+      title: 'Auxílio Emergencial Estudantil',
       modality: 'AUXILIO_EMERGENCIAL',
       status: CallStatus.SUSPENDED,
       openAt: new Date('2026-10-01T08:00:00'),
@@ -80,7 +80,7 @@ async function main() {
     },
     {
       id: aidCallIds.call006,
-      title: 'Edital de Auxílio Óculos 2026',
+      title: 'Auxílio Óculos 2026',
       modality: 'AUXILIO_OCULOS',
       status: CallStatus.CLOSED,
       openAt: new Date('2026-05-01T08:00:00'),
@@ -88,7 +88,7 @@ async function main() {
     },
     {
       id: aidCallIds.call007,
-      title: 'Edital de Auxílio Transporte Intermunicipal',
+      title: 'Auxílio Transporte Intermunicipal',
       modality: 'AUXILIO_TRANSPORTE',
       status: CallStatus.CLOSED,
       openAt: new Date('2025-08-01T08:00:00'),
@@ -96,7 +96,7 @@ async function main() {
     },
     {
       id: aidCallIds.call008,
-      title: 'Edital de Incentivo à Participação em Eventos Acadêmicos',
+      title: 'Incentivo à Participação em Eventos Acadêmicos',
       modality: 'AUXILIO_EVENTO',
       status: CallStatus.OPEN,
       openAt: new Date('2026-12-03T08:00:00'),
@@ -104,7 +104,7 @@ async function main() {
     },
     {
       id: aidCallIds.call009,
-      title: 'Edital de Auxílio Inclusão Digital',
+      title: 'Auxílio Inclusão Digital',
       modality: 'AUXILIO_INCLUSAO_DIGITAL',
       status: CallStatus.SUSPENDED,
       openAt: new Date('2026-09-01T08:00:00'),
@@ -112,7 +112,7 @@ async function main() {
     },
     {
       id: aidCallIds.call010,
-      title: 'Edital de Auxílio Material Didático 2027.1',
+      title: 'Auxílio Material Didático 2027.1',
       modality: 'AUXILIO_MATERIAL_DIDATICO',
       status: CallStatus.OPEN,
       openAt: new Date('2026-12-07T08:00:00'),
@@ -120,7 +120,7 @@ async function main() {
     },
     {
       id: aidCallIds.call011,
-      title: 'Edital de Auxílio Formação 2025.2',
+      title: 'Auxílio Formação 2025.2',
       modality: 'AUXILIO_FORMACAO',
       status: CallStatus.CLOSED,
       openAt: new Date('2025-08-10T08:00:00'),
@@ -128,7 +128,7 @@ async function main() {
     },
     {
       id: aidCallIds.call012,
-      title: 'Edital de Auxílio Permanência Estudantil',
+      title: 'Auxílio Permanência Estudantil',
       modality: 'AUXILIO_PERMANENCIA',
       status: CallStatus.CLOSED,
       openAt: new Date('2026-01-10T08:00:00'),
@@ -136,7 +136,7 @@ async function main() {
     },
     {
       id: aidCallIds.call013,
-      title: 'Edital de Auxílio Transporte - Campus Acopiara',
+      title: 'Auxílio Transporte - Campus Acopiara',
       modality: 'AUXILIO_TRANSPORTE',
       status: CallStatus.OPEN,
       openAt: new Date('2026-12-06T08:00:00'),
@@ -144,7 +144,7 @@ async function main() {
     },
     {
       id: aidCallIds.call014,
-      title: 'Edital de Auxílio Alimentação - Campus Iguatu',
+      title: 'Auxílio Alimentação - Campus Iguatu',
       modality: 'AUXILIO_ALIMENTACAO',
       status: CallStatus.OPEN,
       openAt: new Date('2026-12-07T08:00:00'),
@@ -152,7 +152,7 @@ async function main() {
     },
     {
       id: aidCallIds.call015,
-      title: 'Edital de Auxílio Moradia - Campus Crato',
+      title: 'Auxílio Moradia - Campus Crato',
       modality: 'AUXILIO_MORADIA',
       status: CallStatus.CLOSED,
       openAt: new Date('2026-07-01T08:00:00'),
@@ -160,7 +160,7 @@ async function main() {
     },
     {
       id: aidCallIds.call016,
-      title: 'Edital de Apoio à Participação em Olimpíadas Científicas',
+      title: 'Apoio à Participação em Olimpíadas Científicas',
       modality: 'AUXILIO_EVENTO',
       status: CallStatus.CLOSED,
       openAt: new Date('2026-04-01T08:00:00'),
@@ -168,7 +168,7 @@ async function main() {
     },
     {
       id: aidCallIds.call017,
-      title: 'Edital de Auxílio Formação 2027.1',
+      title: 'Auxílio Formação 2027.1',
       modality: 'AUXILIO_FORMACAO',
       status: CallStatus.OPEN,
       openAt: new Date('2027-01-10T08:00:00'),
@@ -176,7 +176,7 @@ async function main() {
     },
     {
       id: aidCallIds.call018,
-      title: 'Edital de Auxílio Emergencial - Campus Sobral',
+      title: 'Auxílio Emergencial - Campus Sobral',
       modality: 'AUXILIO_EMERGENCIAL',
       status: CallStatus.SUSPENDED,
       openAt: new Date('2026-11-01T08:00:00'),
