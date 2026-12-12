@@ -7,60 +7,80 @@ export async function executeScenario(
   scenario: Scenario,
   ollama: OllamaClient,
 ) {
-  console.log(`Running scenario: ${scenario.id}`);
-  console.log(`Prompt: ${scenario.prompt}`);
+  console.log(`[RUNNER] Running scenario: ${scenario.id}`);
+  console.log(`[RUNNER] Scenario prompt: ${scenario.prompt}`);
 
   console.log(
-    'Expected tools:',
+    '[RUNNER] Expected tools:',
     scenario.expectedTools.map((tool) => tool.name),
   );
 
-  const { response, toolCalls, metrics } = await ollama.chat(
+  const { toolCalls, metrics, history, executionError } = await ollama.chat(
     scenario.prompt,
     tools,
   );
 
   const requiredTools = scenario.expectedTools.filter((tool) => !tool.optional);
   const optionalTools = scenario.expectedTools.filter((tool) => tool.optional);
-  const calledToolNames = toolCalls.map((tool) => tool.name);
 
   console.log(
-    'Tools called:',
+    '\n[RESULT] Tools called:',
     toolCalls.map((tool) => tool.name),
   );
 
+  const calledToolNames = new Set(toolCalls.map((tool) => tool.name));
+
   const missingTools = requiredTools.filter(
-    (expected) => !toolCalls.some((actual) => actual.name === expected.name),
+    (expected) => !calledToolNames.has(expected.name),
   );
 
   const usedOptionalTools = optionalTools.filter((expected) =>
-    calledToolNames.includes(expected.name),
+    calledToolNames.has(expected.name),
   );
-  const toolSelectionPassed = missingTools.length === 0;
 
-  console.log('Evaluation:', {
+  const expectedToolNames = new Set(
+    scenario.expectedTools.map((tool) => tool.name),
+  );
+
+  const unexpectedTools = toolCalls.filter(
+    (actual) => !expectedToolNames.has(actual.name),
+  );
+
+  const toolSelectionPassed =
+    missingTools.length === 0 && unexpectedTools.length === 0;
+  const toolExecutionPassed = metrics.tools.callsFailed === 0;
+  const passed = toolSelectionPassed && toolExecutionPassed;
+
+  console.log('[RESULT] tools evaluation:', {
     toolSelection: toolSelectionPassed,
     missingTools,
-    passed: toolSelectionPassed,
+    passed,
   });
-  console.log('Metrics:', metrics);
-  console.log('Final response:', response?.message.content);
 
   return {
-    scenarioId: scenario.id,
+    scenario: {
+      scenarioId: scenario.id,
+      scenarioName: scenario.name,
+      sectors: scenario.sectors,
+    },
     tools: {
-      toolsCalled: toolCalls,
       expectedTools: scenario.expectedTools,
+      toolsCalled: toolCalls,
     },
     evaluation: {
+      passed,
       toolSelection: {
-        passed: toolSelectionPassed,
+        toolSelectionPassed,
         missingTools: missingTools.map((tool) => tool.name),
         usedOptionalTools: usedOptionalTools.map((tool) => tool.name),
+        unexpectedTools: unexpectedTools.map((tool) => tool.name),
       },
-      passed: toolSelectionPassed,
+      execution: {
+        passed: toolExecutionPassed,
+        error: executionError,
+      },
     },
     metrics,
-    finalResponse: response?.message.content,
+    chatHistory: history,
   };
 }

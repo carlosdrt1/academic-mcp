@@ -1,33 +1,15 @@
 import { Tool } from '@modelcontextprotocol/client';
-import { ChatResponse, Message, Ollama, Tool as OllamaTool } from 'ollama';
+import {
+  ChatResponse,
+  Message,
+  Ollama,
+  Tool as OllamaTool,
+  ToolCall,
+} from 'ollama';
+import { Agent, fetch as undiciFetch } from 'undici';
 import { McpClient } from './mcp.client.js';
-
-export type ToolExecutionMetric = {
-  toolName: string;
-  executionTimeMs: number;
-  success: boolean;
-};
-
-export type ExperimentMetrics = {
-  latencyMs: number;
-
-  promptTokens: number;
-  outputTokens: number;
-  totalTokens: number;
-
-  promptEvalMs: number;
-  generationMs: number;
-  ollamaTotalDurationMs: number;
-  modelLoadMs: number;
-
-  callsRequested: number;
-  callsExecuted: number;
-  callsFailed: number;
-  toolExecutionMs: number;
-
-  toolExecutions: ToolExecutionMetric[];
-  modelRequests: number;
-};
+import { ExperimentMetrics } from '../types/metrics.types.js';
+import { ToolExecutionError } from '../errors.js';
 
 export class OllamaClient {
   private readonly ollama: Ollama;
@@ -37,12 +19,26 @@ export class OllamaClient {
     private readonly mcpClient: McpClient,
     host: string,
   ) {
-    this.ollama = new Ollama({ host });
+    const timeoutMs = Number(process.env.OLLAMA_TIMEOUT_MS ?? 30 * 60 * 1000);
+
+    const dispatcher = new Agent({
+      headersTimeout: timeoutMs,
+      bodyTimeout: timeoutMs,
+    });
+
+    this.ollama = new Ollama({
+      host,
+      fetch: (async (input: unknown, init: unknown) =>
+        undiciFetch(input as Parameters<typeof undiciFetch>[0], {
+          ...(init as Parameters<typeof undiciFetch>[1]),
+          dispatcher,
+        })) as unknown as typeof fetch,
+    });
   }
 
   async chat(
     messages: string | string[],
-    tools: Tool[] = [],
+    tools: Tool[],
     maxRounds: number = 10,
   ) {
     const ollamaTools = tools.map(
@@ -58,7 +54,14 @@ export class OllamaClient {
       }),
     );
 
+    const availableTools = new Set(
+      ollamaTools
+        .map((tool) => tool.function.name)
+        .filter((name): name is string => name !== undefined),
+    );
+
     const history: Message[] = this.toMessages(messages);
+    let executionError: string | undefined;
 
     const toolCalls: {
       name: string;
@@ -68,18 +71,18 @@ export class OllamaClient {
     const metrics: ExperimentMetrics = {
       latencyMs: 0,
 
-      promptTokens: 0,
-      outputTokens: 0,
+      totalInputTokens: 0,
+      totalOutputTokens: 0,
       totalTokens: 0,
 
-      promptEvalMs: 0,
-      generationMs: 0,
-      ollamaTotalDurationMs: 0,
-      modelLoadMs: 0,
+      initialPromptTokens: 0,
+
+      totalInputProcessingMs: 0,
+      totalGenerationMs: 0,
+      totalModelDurationMs: 0,
+      totalModelLoadMs: 0,
 
       callsRequested: 0,
-      callsExecuted: 0,
-      callsFailed: 0,
       toolExecutionMs: 0,
 
       toolExecutions: [],
@@ -88,21 +91,29 @@ export class OllamaClient {
 
     const start = performance.now();
     let response: ChatResponse;
-    let finalResponse: ChatResponse | undefined;
-    let executionFailed = false;
 
     try {
-      for (let round = 0; round <= maxRounds; round++) {
-        if (executionFailed) break;
-        console.log(`\nSending request to Ollama (round ${round + 1})...`);
+      for (let round = 0; round < maxRounds; round++) {
+        console.log(
+          `\n[OLLAMA] Sending request to Ollama (round ${round + 1})...`,
+        );
+
+        if (executionError) {
+          break;
+        }
 
         response = await this.ollama.chat({
           model: this.model,
           messages: history,
           tools: ollamaTools,
           stream: false,
-          options: { temperature: 0 },
+          think: false,
+          options: { temperature: 0, num_ctx: 16384 },
         });
+
+        if (round === 0) {
+          metrics.initialPromptTokens = response.prompt_eval_count ?? 0;
+        }
 
         this.accumulateMetrics(response, metrics);
 
@@ -118,93 +129,112 @@ export class OllamaClient {
         );
 
         if (calls.length === 0) {
-          finalResponse = response;
           break;
         }
 
-        if (round === maxRounds) {
-          throw new Error(`limit of ${maxRounds} rounds reached`);
-        }
+        metrics.callsRequested += calls.length;
 
-        for (const call of calls) {
-          const toolName = call.function.name;
-          const args = call.function.arguments as Record<string, unknown>;
-
-          metrics.callsRequested++;
-
-          const toolStart = performance.now();
-          try {
-            console.log(`Executing tool: ${toolName}`);
-            console.log('Arguments:', args);
-
-            const result = await this.mcpClient.callTool(toolName, args ?? {});
-
-            console.log(`Tool result: ${toolName}`);
-            console.dir(result, { depth: null });
-
-            const executionTimeMs = performance.now() - toolStart;
-
-            metrics.callsExecuted++;
-            metrics.toolExecutionMs += executionTimeMs;
-
-            if (result.isError) {
-              const errorMessage = result.content
-                .map((item) => (item.type === 'text' ? item.text : ''))
-                .filter(Boolean)
-                .join('\n');
-
-              console.error(`Tool execution failed: ${toolName}`);
-              console.error(errorMessage);
-              executionFailed = true;
-
-              throw new Error(`Tool ${toolName} failed: ${errorMessage}`);
-            }
-
-            metrics.toolExecutions.push({
-              toolName,
-              executionTimeMs,
-              success: !result.isError,
-            });
-
-            history.push({
-              role: 'tool',
-              tool_name: toolName,
-              content: JSON.stringify(result),
-            });
-          } catch (error) {
-            const executionTimeMs = performance.now() - toolStart;
-
-            metrics.callsExecuted++;
-            metrics.callsFailed++;
-            metrics.toolExecutionMs += executionTimeMs;
-
-            metrics.toolExecutions.push({
-              toolName,
-              executionTimeMs,
-              success: false,
-            });
-
-            history.push({
-              role: 'tool',
-              tool_name: toolName,
-              content: JSON.stringify({
-                error: error instanceof Error ? error.message : String(error),
-              }),
-            });
-          }
+        try {
+          await this.executeTools(calls, availableTools, metrics, history);
+        } catch (error) {
+          executionError =
+            error instanceof Error ? error.message : String(error);
         }
       }
+    } catch (error) {
+      console.error('[OLLAMA] Chat execution failed:', error);
+
+      throw error;
     } finally {
-      metrics.latencyMs = performance.now() - start;
-      metrics.totalTokens = metrics.promptTokens + metrics.outputTokens;
+      let latency = performance.now() - start;
+      metrics.latencyMs = latency;
+      console.log(
+        `[OLLAMA] total elapsed time: ${(latency / 1000).toFixed(2)}s`,
+      );
+      metrics.totalTokens =
+        metrics.totalInputTokens + metrics.totalOutputTokens;
     }
 
     return {
-      response: finalResponse,
       history,
       toolCalls,
       metrics: this.formatMetrics(metrics),
+      executionError,
     };
+  }
+
+  private async executeTools(
+    calls: ToolCall[],
+    availableTools: Set<string>,
+    metrics: ExperimentMetrics,
+    history: Message[],
+  ) {
+    for (const call of calls) {
+      const toolName = call.function.name;
+      const args = call.function.arguments as Record<string, unknown>;
+
+      const toolStart = performance.now();
+
+      try {
+        if (!availableTools.has(toolName)) {
+          throw new ToolExecutionError(
+            'Unknown Tool',
+            `Tool "${toolName}" is not available.`,
+          );
+        }
+
+        console.log(`[MCP] Executing tool: ${toolName}`);
+        console.log('[MCP] Arguments:', args);
+
+        const result = await this.mcpClient.callTool(toolName, args ?? {});
+
+        console.log(`[MCP] Tool result: ${JSON.stringify(result, null, 2)}`);
+
+        const executionTimeMs = performance.now() - toolStart;
+
+        console.log(`[MCP] Tool elapsed time ${executionTimeMs}ms`);
+
+        if (result.isError) {
+          const errorMessage = result.content
+            .map((item) => (item.type === 'text' ? item.text : ''))
+            .filter(Boolean)
+            .join('\n');
+
+          console.error(`[MCP] Tool execution failed: ${toolName}`);
+          console.error(`[MCP] Error: ${errorMessage}`);
+          throw new ToolExecutionError('Tool Execution Error', errorMessage);
+        }
+
+        metrics.toolExecutions.push({
+          toolName,
+          executionTimeMs,
+          success: true,
+        });
+
+        history.push({
+          role: 'tool',
+          tool_name: toolName,
+          content: JSON.stringify(result),
+        });
+      } catch (error) {
+        metrics.toolExecutions.push({
+          toolName,
+          executionTimeMs: performance.now() - toolStart,
+          success: false,
+          error: {
+            reason:
+              error instanceof ToolExecutionError
+                ? error.reason
+                : 'Tool Execution Error',
+            message: error instanceof Error ? error.message : String(error),
+          },
+        });
+
+        throw error;
+      } finally {
+        metrics.toolExecutionMs += performance.now() - toolStart;
+      }
+    }
   }
 
   private toMessages(messages: string | string[]): Message[] {
@@ -222,64 +252,65 @@ export class OllamaClient {
   ) {
     metrics.modelRequests++;
 
-    metrics.promptTokens += response.prompt_eval_count ?? 0;
-    metrics.outputTokens += response.eval_count ?? 0;
+    metrics.totalInputTokens += response.prompt_eval_count ?? 0;
+    metrics.totalOutputTokens += response.eval_count ?? 0;
 
-    metrics.promptEvalMs += (response.prompt_eval_duration ?? 0) / 1_000_000;
+    metrics.totalInputProcessingMs +=
+      (response.prompt_eval_duration ?? 0) / 1_000_000;
 
-    metrics.generationMs += (response.eval_duration ?? 0) / 1_000_000;
+    metrics.totalGenerationMs += (response.eval_duration ?? 0) / 1_000_000;
 
-    metrics.ollamaTotalDurationMs += (response.total_duration ?? 0) / 1_000_000;
+    metrics.totalModelDurationMs += (response.total_duration ?? 0) / 1_000_000;
 
-    metrics.modelLoadMs += (response.load_duration ?? 0) / 1_000_000;
+    metrics.totalModelLoadMs += (response.load_duration ?? 0) / 1_000_000;
   }
 
   private formatMetrics(metrics: ExperimentMetrics) {
     const round = (num: number) => Number(num.toFixed(2));
 
     const tokensPerSecond =
-      metrics.generationMs > 0
-        ? metrics.outputTokens / (metrics.generationMs / 1000)
+      metrics.totalGenerationMs > 0
+        ? metrics.totalOutputTokens / (metrics.totalGenerationMs / 1000)
         : 0;
 
-    const successRate =
-      metrics.callsExecuted > 0
-        ? ((metrics.callsExecuted - metrics.callsFailed) /
-            metrics.callsExecuted) *
-          100
-        : 0;
+    const callsAttempted = metrics.toolExecutions.length;
+
+    const callsFailed = metrics.toolExecutions.filter(
+      (execution) => !execution.success,
+    ).length;
+
+    const callsSucceeded = callsAttempted - callsFailed;
 
     const averageExecutionMs =
-      metrics.callsExecuted > 0
-        ? metrics.toolExecutionMs / metrics.callsExecuted
-        : 0;
+      callsAttempted > 0 ? metrics.toolExecutionMs / callsAttempted : 0;
 
     return {
       latency: {
         totalMs: round(metrics.latencyMs),
-        ollamaTotalMs: round(metrics.ollamaTotalDurationMs),
+        ollamaTotalMs: round(metrics.totalModelDurationMs),
         toolExecutionMs: round(metrics.toolExecutionMs),
       },
 
       tokens: {
-        input: metrics.promptTokens,
-        output: metrics.outputTokens,
+        initialPrompt: metrics.initialPromptTokens,
+        totalInput: metrics.totalInputTokens,
+        totalOutput: metrics.totalOutputTokens,
         total: metrics.totalTokens,
         tokensPerSecond: round(tokensPerSecond),
       },
 
-      ollama: {
-        promptEvalMs: round(metrics.promptEvalMs),
-        generationMs: round(metrics.generationMs),
-        modelLoadMs: round(metrics.modelLoadMs),
+      model: {
+        totalInputProcessingMs: round(metrics.totalInputProcessingMs),
+        totalGenerationMs: round(metrics.totalGenerationMs),
+        totalModelLoadMs: round(metrics.totalModelLoadMs),
         requests: metrics.modelRequests,
       },
 
       tools: {
         callsRequested: metrics.callsRequested,
-        callsExecuted: metrics.callsExecuted,
-        callsFailed: metrics.callsFailed,
-        successRate: round(successRate),
+        callsAttempted,
+        callsSucceeded,
+        callsFailed,
         averageExecutionMs: round(averageExecutionMs),
 
         executions: metrics.toolExecutions.map((execution) => ({

@@ -14,7 +14,8 @@
   "dependencies": {
     "@modelcontextprotocol/client": "^2.4.0",
     "dotenv": "^18.0.10",
-    "ollama": "^0.6.4"
+    "ollama": "^0.6.4",
+    "undici": "^8.14.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

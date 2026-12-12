@@ -7,3 +7,4 @@ function required(name: string): string {
 export const MCP_SERVER_URL = required('MCP_SERVER_URL');
 export const OLLAMA_MODEL = required('OLLAMA_MODEL');
 export const OLLAMA_HOST = required('OLLAMA_HOST');
+export const DESCRIPTION_TYPE = required('DESCRIPTION_TYPE');
