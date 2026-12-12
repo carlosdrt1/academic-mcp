@@ -13,15 +13,11 @@ dotenv.config({
 
 const connectionString = process.env.DATABASE_URL;
 
-if (!connectionString) {
-  throw new Error('DATABASE_URL não foi definida em apps/napne/.env.');
-}
-
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  // Limpa na ordem necessária para respeitar as chaves estrangeiras.
+  // Delete records in the required order to respect foreign key constraints.
   await prisma.followUp.deleteMany();
   await prisma.request.deleteMany();
   await prisma.assistiveTechnology.deleteMany();
@@ -42,8 +38,8 @@ async function main() {
   const technologies = [
     {
       id: technologyIds.technology1,
-      name: 'Leitor de tela',
-      description: 'Software de leitura de conteúdo exibido na tela.',
+      name: 'Screen Reader',
+      description: 'Software that reads aloud content displayed on the screen.',
       type: 'SCREEN_READER',
       quantity: 10,
       availableQuantity: 8,
@@ -52,8 +48,9 @@ async function main() {
     },
     {
       id: technologyIds.technology2,
-      name: 'Teclado ampliado',
-      description: 'Teclado com teclas ampliadas para facilitar a identificação e o uso.',
+      name: 'Large-Print Keyboard',
+      description:
+        'Keyboard with enlarged keys to facilitate identification and use.',
       type: 'ADAPTED_KEYBOARD',
       quantity: 4,
       availableQuantity: 2,
@@ -62,8 +59,9 @@ async function main() {
     },
     {
       id: technologyIds.technology3,
-      name: 'Ampliador eletrônico',
-      description: 'Equipamento para ampliação de textos e outros materiais impressos.',
+      name: 'Electronic Magnifier',
+      description:
+        'Device designed to magnify text and other printed materials.',
       type: 'SCREEN_MAGNIFIER',
       quantity: 2,
       availableQuantity: 0,
@@ -72,8 +70,9 @@ async function main() {
     },
     {
       id: technologyIds.technology4,
-      name: 'Mouse adaptado',
-      description: 'Dispositivo apontador adaptado para diferentes formas de interação.',
+      name: 'Adapted Mouse',
+      description:
+        'Pointing device adapted to support different interaction methods.',
       type: 'ADAPTED_MOUSE',
       quantity: 5,
       availableQuantity: 5,
@@ -87,35 +86,38 @@ async function main() {
   const requests = [
     {
       id: requestIds.request1,
-      title: 'Disponibilização de leitor de tela',
-      description: 'Solicitação de recurso de leitura de tela para apoiar o acesso aos materiais digitais.',
-      category: 'SOFTWARE_ACESSIVEL',
+      title: 'Screen Reader Availability',
+      description:
+        'Request for a screen reading solution to support access to digital learning materials.',
+      category: 'ACCESSIBLE_SOFTWARE',
       priority: RequestPriority.HIGH,
       status: RequestStatus.OPEN,
       campusId: 'acopiara',
-      requesterId: 'student-001',
+      requesterId: '20231012001',
       technologyId: technologyIds.technology1,
     },
     {
       id: requestIds.request2,
-      title: 'Avaliação de recurso de ampliação',
-      description: 'Demanda para avaliar a disponibilidade de recurso de ampliação de materiais.',
-      category: 'RECURSO_DE_AMPLIACAO',
+      title: 'Magnification Resource Assessment',
+      description:
+        'Request to assess the availability of resources for magnifying learning materials.',
+      category: 'MAGNIFICATION_RESOURCE',
       priority: RequestPriority.MEDIUM,
       status: RequestStatus.UNDER_REVIEW,
       campusId: 'acopiara',
-      requesterId: 'staff-001',
+      requesterId: '20241212001',
       technologyId: technologyIds.technology3,
     },
     {
       id: requestIds.request3,
-      title: 'Acompanhamento de uso de teclado adaptado',
-      description: 'Registro de acompanhamento operacional do uso de tecnologia assistiva.',
-      category: 'ACOMPANHAMENTO_DE_USO',
+      title: 'Adapted Keyboard Usage Monitoring',
+      description:
+        'Record of operational monitoring of assistive technology usage.',
+      category: 'USAGE_MONITORING',
       priority: RequestPriority.LOW,
       status: RequestStatus.IN_PROGRESS,
       campusId: 'acopiara',
-      requesterId: 'staff-002',
+      requesterId: '20241212002',
       technologyId: technologyIds.technology2,
     },
   ];
@@ -126,40 +128,40 @@ async function main() {
     data: [
       {
         id: crypto.randomUUID(),
-        description: 'Demanda recebida e encaminhada para avaliação da equipe responsável.',
-        outcome: 'Avaliação inicial agendada.',
+        description:
+          'Request received and forwarded to the responsible team for assessment.',
+        outcome: 'Initial assessment scheduled.',
         date: new Date('2026-12-02T13:00:00.000Z'),
-        responsibleId: 'staff-001',
+        responsibleId: '20241212001',
         status: 'SCHEDULED',
         requestId: requestIds.request1,
       },
       {
         id: crypto.randomUUID(),
-        description: 'Verificação da disponibilidade do equipamento no campus.',
-        outcome: 'Equipamento encaminhado para manutenção.',
+        description: 'Verification of equipment availability on campus.',
+        outcome: 'Equipment referred for maintenance.',
         date: new Date('2026-12-03T14:30:00.000Z'),
-        responsibleId: 'staff-002',
+        responsibleId: '20241212002',
         status: 'RECORDED',
         requestId: requestIds.request2,
       },
       {
         id: crypto.randomUUID(),
-        description: 'Registro de acompanhamento do uso do recurso disponibilizado.',
-        outcome: 'Acompanhamento continuará conforme necessidade operacional.',
+        description:
+          'Record of monitoring the use of the provided assistive resource.',
+        outcome: 'Monitoring will continue according to operational needs.',
         date: new Date('2026-12-04T10:00:00.000Z'),
-        responsibleId: 'staff-003',
+        responsibleId: '20241212003',
         status: 'RECORDED',
         requestId: requestIds.request3,
       },
     ],
   });
-
-  console.info('Seed da NAPNE API executado com sucesso.');
 }
 
 main()
   .catch((error) => {
-    console.error('Erro ao executar seed da NAPNE API:', error);
+    console.error('Error executing NAPNE API seed:', error);
     process.exitCode = 1;
   })
   .finally(async () => {

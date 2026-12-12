@@ -12,10 +12,6 @@ dotenv.config({
 
 const connectionString = process.env.DATABASE_URL;
 
-if (!connectionString) {
-  throw new Error('DATABASE_URL não foi definida em apps/library/.env.');
-}
-
 const adapter = new PrismaPg({
   connectionString,
 });
@@ -39,38 +35,38 @@ async function main() {
   const materials = [
     {
       id: materialIds.material1,
-      title: 'Introdução à Programação',
+      title: 'Introduction to Programming',
       author: 'Robert C. Martin',
-      category: 'Tecnologia',
-      type: 'Livro',
+      category: 'Technology',
+      type: 'Book',
       description:
-        'Material introdutório sobre fundamentos de programação e boas práticas.',
-      accessibleFormat: 'IMPRESSO',
+        'Introductory material covering programming fundamentals and best practices.',
+      accessibleFormat: 'PRINTED',
       totalQuantity: 8,
       availableQuantity: 5,
       campusId: 'acopiara',
     },
     {
       id: materialIds.material2,
-      title: 'Algoritmos e Estruturas de Dados',
+      title: 'Algorithms and Data Structures',
       author: 'Thomas H. Cormen',
-      category: 'Tecnologia',
-      type: 'Livro',
+      category: 'Technology',
+      type: 'Book',
       description:
-        'Referência para estudo de algoritmos, estruturas de dados e análise de complexidade.',
-      accessibleFormat: 'IMPRESSO',
+        'Reference material for studying algorithms, data structures, and complexity analysis.',
+      accessibleFormat: 'PRINTED',
       totalQuantity: 5,
       availableQuantity: 4,
       campusId: 'acopiara',
     },
     {
       id: materialIds.material3,
-      title: 'Acessibilidade na Educação',
+      title: 'Accessibility in Education',
       author: 'Maria Teresa Eglér Mantoan',
-      category: 'Educação',
-      type: 'Livro',
+      category: 'Education',
+      type: 'Book',
       description:
-        'Discussões sobre inclusão, acessibilidade e práticas educacionais.',
+        'Discussions on inclusion, accessibility, and educational practices.',
       accessibleFormat: 'DIGITAL',
       totalQuantity: 4,
       availableQuantity: 4,
@@ -78,12 +74,11 @@ async function main() {
     },
     {
       id: materialIds.material4,
-      title: 'Manual de Normalização Acadêmica',
-      author: 'Biblioteca IFCE',
-      category: 'Pesquisa',
+      title: 'Academic Formatting Guidelines',
+      author: 'IFCE Library',
+      category: 'Research',
       type: 'Manual',
-      description:
-        'Orientações para elaboração e formatação de trabalhos acadêmicos.',
+      description: 'Guidelines for preparing and formatting academic papers.',
       accessibleFormat: 'PDF',
       totalQuantity: 3,
       availableQuantity: 3,
@@ -91,25 +86,25 @@ async function main() {
     },
     {
       id: materialIds.material5,
-      title: 'Fundamentos de Redes de Computadores',
+      title: 'Fundamentals of Computer Networks',
       author: 'Andrew S. Tanenbaum',
-      category: 'Tecnologia',
-      type: 'Livro',
+      category: 'Technology',
+      type: 'Book',
       description:
-        'Material de referência sobre redes, protocolos e arquitetura de comunicação.',
-      accessibleFormat: 'IMPRESSO',
+        'Reference material covering networks, protocols, and communication architecture.',
+      accessibleFormat: 'PRINTED',
       totalQuantity: 6,
       availableQuantity: 6,
       campusId: 'acopiara',
     },
     {
       id: materialIds.material6,
-      title: 'Guia de Leitura Acessível',
+      title: 'Accessible Reading Guide',
       author: null,
-      category: 'Acessibilidade',
-      type: 'Guia',
+      category: 'Accessibility',
+      type: 'Guide',
       description:
-        'Guia com informações sobre recursos e formatos acessíveis disponíveis na biblioteca.',
+        'Guide providing information about accessible resources and formats available in the library.',
       accessibleFormat: 'BRAILLE',
       totalQuantity: 2,
       availableQuantity: 2,
@@ -124,7 +119,7 @@ async function main() {
   const loans = [
     {
       id: crypto.randomUUID(),
-      userId: 'student-001',
+      userId: '20231012001',
       materialId: materialIds.material1,
       loanDate: new Date('2026-12-01T09:00:00.000Z'),
       dueDate: new Date('2026-12-15T23:59:00.000Z'),
@@ -133,7 +128,7 @@ async function main() {
     },
     {
       id: crypto.randomUUID(),
-      userId: 'student-002',
+      userId: '20231012002',
       materialId: materialIds.material1,
       loanDate: new Date('2026-12-02T10:00:00.000Z'),
       dueDate: new Date('2026-12-16T23:59:00.000Z'),
@@ -142,7 +137,7 @@ async function main() {
     },
     {
       id: crypto.randomUUID(),
-      userId: 'student-003',
+      userId: '20231012003',
       materialId: materialIds.material1,
       loanDate: new Date('2026-11-10T09:00:00.000Z'),
       dueDate: new Date('2026-11-20T23:59:00.000Z'),
@@ -151,7 +146,7 @@ async function main() {
     },
     {
       id: crypto.randomUUID(),
-      userId: 'student-004',
+      userId: '20231012004',
       materialId: materialIds.material2,
       loanDate: new Date('2026-12-03T13:00:00.000Z'),
       dueDate: new Date('2026-12-17T23:59:00.000Z'),
@@ -160,7 +155,7 @@ async function main() {
     },
     {
       id: crypto.randomUUID(),
-      userId: 'student-005',
+      userId: '20231012005',
       materialId: materialIds.material3,
       loanDate: new Date('2026-10-01T09:00:00.000Z'),
       dueDate: new Date('2026-10-15T23:59:00.000Z'),
@@ -170,7 +165,7 @@ async function main() {
     },
     {
       id: crypto.randomUUID(),
-      userId: 'student-006',
+      userId: '20231012006',
       materialId: materialIds.material4,
       loanDate: new Date('2026-11-01T09:00:00.000Z'),
       dueDate: new Date('2026-11-15T23:59:00.000Z'),
@@ -186,51 +181,50 @@ async function main() {
   const solicitations = [
     {
       id: crypto.randomUUID(),
-      title: 'Aquisição de livros de programação',
+      title: 'Acquisition of Programming Books',
       description:
-        'Solicitação de novos títulos de programação para atender às disciplinas dos cursos de tecnologia.',
-      requestingSector: 'Coordenação de Informática',
+        'Request for new programming titles to support the curriculum of technology programs.',
+      requestingSector: 'Computer Science Department',
       requesterId: 'staff-001',
       status: SolicitationStatus.OPEN,
       campusId: 'acopiara',
     },
     {
       id: crypto.randomUUID(),
-      title: 'Disponibilização de materiais em PDF',
+      title: 'Availability of Materials in PDF Format',
       description:
-        'Solicitação para ampliar a quantidade de materiais digitais acessíveis aos estudantes.',
-      requestingSector: 'NAPNE',
+        'Request to increase the availability of accessible digital materials for students.',
+      requestingSector: 'Accessibility Support Center',
       requesterId: 'staff-002',
       status: SolicitationStatus.UNDER_REVIEW,
       campusId: 'acopiara',
     },
     {
       id: crypto.randomUUID(),
-      title: 'Reposição de exemplares de algoritmos',
-      description:
-        'Solicitação de reposição de exemplares para atender à demanda de empréstimos.',
-      requestingSector: 'Coordenação de Informática',
+      title: 'Replacement of Algorithms Textbook Copies',
+      description: 'Request for replacement copies to meet borrowing demand.',
+      requestingSector: 'Computer Science Department',
       requesterId: 'staff-003',
       status: SolicitationStatus.FULFILLED,
       campusId: 'acopiara',
     },
     {
       id: crypto.randomUUID(),
-      title: 'Aquisição de livros de literatura',
+      title: 'Acquisition of Literature Books',
       description:
-        'Solicitação de aquisição de obras literárias para o acervo da biblioteca.',
-      requestingSector: 'Coordenação de Ensino',
+        'Request for the acquisition of literary works for the library collection.',
+      requestingSector: 'Academic Affairs Department',
       requesterId: 'staff-004',
       status: SolicitationStatus.REJECTED,
       campusId: 'acopiara',
     },
     {
       id: crypto.randomUUID(),
-      title: 'Adequação do espaço de leitura',
+      title: 'Improvement of the Reading Area',
       description:
-        'Solicitação de avaliação e melhoria do espaço destinado à leitura e estudo.',
-      requestingSector: 'Representação Estudantil',
-      requesterId: 'student-007',
+        'Request for an assessment and improvements to the library reading and study area.',
+      requestingSector: 'Student Representation',
+      requesterId: '20231012007',
       status: SolicitationStatus.CANCELLED,
       campusId: 'acopiara',
     },
@@ -240,12 +234,12 @@ async function main() {
     data: solicitations,
   });
 
-  console.info('Seed da Library API executado com sucesso.');
+  console.info('Library API seed executed successfully.');
 }
 
 main()
   .catch((error) => {
-    console.error('Erro ao executar seed da Library API:', error);
+    console.error('Error executing Library API seed:', error);
     process.exitCode = 1;
   })
   .finally(async () => {
