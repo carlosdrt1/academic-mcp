@@ -69,28 +69,35 @@ export class OllamaClient {
     }[] = [];
 
     const metrics: ExperimentMetrics = {
-      latencyMs: 0,
-
-      totalInputTokens: 0,
-      totalOutputTokens: 0,
-      totalTokens: 0,
-
-      initialPromptTokens: 0,
-
-      totalInputProcessingMs: 0,
-      totalGenerationMs: 0,
-      totalModelDurationMs: 0,
-      totalModelLoadMs: 0,
-
-      callsRequested: 0,
-      toolExecutionMs: 0,
-
-      toolExecutions: [],
-      modelRequests: 0,
+      latency: {
+        averageToolLatencyMs: 0,
+        totalDurationMs: 0,
+        averageModelLatencyMs: 0,
+        totalToolExecutionMs: 0,
+      },
+      tokens: {
+        initialPromptTokens: 0,
+        totalInputTokens: 0,
+        totalOutputTokens: 0,
+        totalTokens: 0,
+      },
+      model: {
+        modelRequests: 0,
+        totalGenerationMs: 0,
+        totalPromptEvalDurationMs: 0,
+        totalLoadDurationMs: 0,
+        tokensPerSecond: 0,
+        totalDurationMs: 0,
+      },
+      tools: {
+        callsRequested: 0,
+        executions: [],
+      },
     };
 
-    const start = performance.now();
     let response: ChatResponse;
+    let completed = false;
+    const start = performance.now();
 
     try {
       for (let round = 0; round < maxRounds; round++) {
@@ -112,7 +119,7 @@ export class OllamaClient {
         });
 
         if (round === 0) {
-          metrics.initialPromptTokens = response.prompt_eval_count ?? 0;
+          metrics.tokens.initialPromptTokens = response.prompt_eval_count ?? 0;
         }
 
         this.accumulateMetrics(response, metrics);
@@ -129,10 +136,11 @@ export class OllamaClient {
         );
 
         if (calls.length === 0) {
+          completed = true;
           break;
         }
 
-        metrics.callsRequested += calls.length;
+        metrics.tools.callsRequested += calls.length;
 
         try {
           await this.executeTools(calls, availableTools, metrics, history);
@@ -147,12 +155,12 @@ export class OllamaClient {
       throw error;
     } finally {
       let latency = performance.now() - start;
-      metrics.latencyMs = latency;
+      metrics.latency.totalDurationMs = latency;
       console.log(
         `[OLLAMA] total elapsed time: ${(latency / 1000).toFixed(2)}s`,
       );
-      metrics.totalTokens =
-        metrics.totalInputTokens + metrics.totalOutputTokens;
+      metrics.tokens.totalTokens =
+        metrics.tokens.totalInputTokens + metrics.tokens.totalOutputTokens;
     }
 
     return {
@@ -160,6 +168,7 @@ export class OllamaClient {
       toolCalls,
       metrics: this.formatMetrics(metrics),
       executionError,
+      completed,
     };
   }
 
@@ -205,9 +214,11 @@ export class OllamaClient {
           throw new ToolExecutionError('Tool Execution Error', errorMessage);
         }
 
-        metrics.toolExecutions.push({
+        metrics.tools.executions.push({
+          id: crypto.randomUUID(),
+          arguments: args,
           toolName,
-          executionTimeMs,
+          durationMs: executionTimeMs,
           success: true,
         });
 
@@ -217,9 +228,11 @@ export class OllamaClient {
           content: JSON.stringify(result),
         });
       } catch (error) {
-        metrics.toolExecutions.push({
+        metrics.tools.executions.push({
+          id: crypto.randomUUID(),
+          arguments: args,
           toolName,
-          executionTimeMs: performance.now() - toolStart,
+          durationMs: performance.now() - toolStart,
           success: false,
           error: {
             reason:
@@ -232,7 +245,7 @@ export class OllamaClient {
 
         throw error;
       } finally {
-        metrics.toolExecutionMs += performance.now() - toolStart;
+        metrics.latency.totalToolExecutionMs += performance.now() - toolStart;
       }
     }
   }
@@ -250,74 +263,65 @@ export class OllamaClient {
     response: ChatResponse,
     metrics: ExperimentMetrics,
   ) {
-    metrics.modelRequests++;
+    metrics.model.modelRequests++;
 
-    metrics.totalInputTokens += response.prompt_eval_count ?? 0;
-    metrics.totalOutputTokens += response.eval_count ?? 0;
+    metrics.tokens.totalInputTokens += response.prompt_eval_count ?? 0;
+    metrics.tokens.totalOutputTokens += response.eval_count ?? 0;
 
-    metrics.totalInputProcessingMs +=
+    metrics.model.totalPromptEvalDurationMs +=
       (response.prompt_eval_duration ?? 0) / 1_000_000;
 
-    metrics.totalGenerationMs += (response.eval_duration ?? 0) / 1_000_000;
+    metrics.model.totalGenerationMs +=
+      (response.eval_duration ?? 0) / 1_000_000;
 
-    metrics.totalModelDurationMs += (response.total_duration ?? 0) / 1_000_000;
+    metrics.model.totalLoadDurationMs +=
+      (response.load_duration ?? 0) / 1_000_000;
 
-    metrics.totalModelLoadMs += (response.load_duration ?? 0) / 1_000_000;
+    metrics.model.totalDurationMs += (response.total_duration ?? 0) / 1_000_000;
   }
 
-  private formatMetrics(metrics: ExperimentMetrics) {
+  private formatMetrics(metrics: ExperimentMetrics): ExperimentMetrics {
     const round = (num: number) => Number(num.toFixed(2));
 
     const tokensPerSecond =
-      metrics.totalGenerationMs > 0
-        ? metrics.totalOutputTokens / (metrics.totalGenerationMs / 1000)
+      metrics.model.totalGenerationMs > 0
+        ? metrics.tokens.totalOutputTokens /
+          (metrics.model.totalGenerationMs / 1000)
         : 0;
 
-    const callsAttempted = metrics.toolExecutions.length;
+    const executions = metrics.tools.executions;
 
-    const callsFailed = metrics.toolExecutions.filter(
-      (execution) => !execution.success,
-    ).length;
-
-    const callsSucceeded = callsAttempted - callsFailed;
-
-    const averageExecutionMs =
-      callsAttempted > 0 ? metrics.toolExecutionMs / callsAttempted : 0;
+    const averageToolLatencyMs =
+      executions.length > 0
+        ? metrics.latency.totalToolExecutionMs / executions.length
+        : 0;
+    const averageModelLatencyMs =
+      metrics.model.modelRequests > 0
+        ? metrics.model.totalDurationMs / metrics.model.modelRequests
+        : 0;
 
     return {
       latency: {
-        totalMs: round(metrics.latencyMs),
-        ollamaTotalMs: round(metrics.totalModelDurationMs),
-        toolExecutionMs: round(metrics.toolExecutionMs),
+        totalDurationMs: round(metrics.latency.totalDurationMs),
+        averageModelLatencyMs: round(averageModelLatencyMs),
+        averageToolLatencyMs: round(averageToolLatencyMs),
+        totalToolExecutionMs: round(metrics.latency.totalToolExecutionMs),
       },
 
-      tokens: {
-        initialPrompt: metrics.initialPromptTokens,
-        totalInput: metrics.totalInputTokens,
-        totalOutput: metrics.totalOutputTokens,
-        total: metrics.totalTokens,
+      tokens: metrics.tokens,
+
+      model: {
+        modelRequests: metrics.model.modelRequests,
+        totalGenerationMs: round(metrics.model.totalGenerationMs),
+        totalPromptEvalDurationMs: round(
+          metrics.model.totalPromptEvalDurationMs,
+        ),
+        totalLoadDurationMs: round(metrics.model.totalLoadDurationMs),
+        totalDurationMs: round(metrics.model.totalDurationMs),
         tokensPerSecond: round(tokensPerSecond),
       },
 
-      model: {
-        totalInputProcessingMs: round(metrics.totalInputProcessingMs),
-        totalGenerationMs: round(metrics.totalGenerationMs),
-        totalModelLoadMs: round(metrics.totalModelLoadMs),
-        requests: metrics.modelRequests,
-      },
-
-      tools: {
-        callsRequested: metrics.callsRequested,
-        callsAttempted,
-        callsSucceeded,
-        callsFailed,
-        averageExecutionMs: round(averageExecutionMs),
-
-        executions: metrics.toolExecutions.map((execution) => ({
-          ...execution,
-          executionTimeMs: round(execution.executionTimeMs),
-        })),
-      },
+      tools: metrics.tools,
     };
   }
 }
