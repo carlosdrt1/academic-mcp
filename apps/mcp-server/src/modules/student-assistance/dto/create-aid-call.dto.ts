@@ -5,8 +5,8 @@ export const createAidCallFields = z.strictObject({
   title: z.string().min(3),
   modality: z.string().min(3),
   status: z.enum(CallStatus).default(CallStatus.OPEN),
-  openAt: z.iso.datetime({ offset: true }),
-  closesAt: z.iso.datetime({ offset: true }),
+  openAt: z.iso.date(),
+  closesAt: z.iso.date(),
 });
 
 export const createAidCallSchema = createAidCallFields.refine(
