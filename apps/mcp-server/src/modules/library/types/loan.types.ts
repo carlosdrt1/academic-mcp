@@ -16,7 +16,6 @@ export type LibraryLoan = {
   status: LoanStatus;
   materialId: string;
   material?: LibraryMaterial | null;
-  campusId: string;
   createdAt: Date;
   updatedAt: Date;
 };

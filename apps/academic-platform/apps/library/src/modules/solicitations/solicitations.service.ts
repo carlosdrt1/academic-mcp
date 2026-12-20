@@ -27,7 +27,6 @@ export class SolicitationsService {
           ? { contains: dto.requestingSector, mode: 'insensitive' }
           : undefined,
         requesterId: dto?.requesterId,
-        campusId: dto?.campusId,
       },
       orderBy: { createdAt: 'desc' },
     });

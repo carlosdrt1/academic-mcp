@@ -38,14 +38,11 @@ model AssistiveTechnology {
   availableQuantity  Int              @default(1)
   status             TechnologyStatus @default(AVAILABLE)
 
-  campusId           String           @default("acopiara")
-
   requests           Request[]
 
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
 
-  @@index([campusId])
   @@index([type])
   @@index([status])
   @@map("assistive_technologies")
@@ -59,7 +56,6 @@ model Request {
   priority       RequestPriority @default(MEDIUM)
   status         RequestStatus   @default(OPEN)
 
-  campusId       String          @default("acopiara")
   requesterId    String?
   technologyId   String?         @db.Uuid
   technology     AssistiveTechnology? @relation(fields: [technologyId], references: [id], onDelete: Restrict)
@@ -69,7 +65,6 @@ model Request {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
-  @@index([campusId])
   @@index([status])
   @@index([priority])
   @@index([technologyId])

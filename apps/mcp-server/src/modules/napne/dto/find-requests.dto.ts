@@ -1,8 +1,5 @@
 import z from 'zod';
-import {
-  RequestPriority,
-  RequestStatus,
-} from '../types/request.types.js';
+import { RequestPriority, RequestStatus } from '../types/request.types.js';
 
 export const findRequestsSchema = z
   .strictObject({
@@ -11,7 +8,6 @@ export const findRequestsSchema = z
     category: z.string().min(1),
     requesterId: z.string().min(1),
     technologyId: z.uuid(),
-    campusId: z.string().min(1),
   })
   .partial()
   .optional();

@@ -13,7 +13,6 @@ export type LibrarySolicitation = {
   requestingSector: string;
   requesterId?: string | null;
   status: SolicitationStatus;
-  campusId: string;
   createdAt: Date;
   updatedAt: Date;
 };

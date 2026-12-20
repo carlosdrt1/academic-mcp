@@ -11,7 +11,6 @@ export const findRequestsSchema = z
     category: z.string().min(1),
     requesterId: z.string().min(1),
     technologyId: z.uuid(),
-    campusId: z.string().min(1),
   })
   .partial()
   .optional();

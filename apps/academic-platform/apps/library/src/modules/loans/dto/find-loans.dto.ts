@@ -6,7 +6,6 @@ export const findLoansSchema = z
     userId: z.string().min(1),
     materialId: z.uuid(),
     status: z.enum(LoanStatus),
-    campusId: z.string().min(1),
   })
   .partial()
   .optional();

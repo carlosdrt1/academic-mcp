@@ -8,7 +8,6 @@ export type LibraryMaterial = {
   accessibleFormat?: string | null;
   totalQuantity: number;
   availableQuantity: number;
-  campusId: string;
   createdAt: Date;
   updatedAt: Date;
 };

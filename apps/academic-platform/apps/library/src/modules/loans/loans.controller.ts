@@ -10,14 +10,8 @@ import {
   Query,
 } from '@nestjs/common';
 import { LoansService } from './loans.service.js';
-import {
-  type CreateLoanDto,
-  createLoanSchema,
-} from './dto/create-loan.dto.js';
-import {
-  type FindLoansDto,
-  findLoansSchema,
-} from './dto/find-loans.dto.js';
+import { type CreateLoanDto, createLoanSchema } from './dto/create-loan.dto.js';
+import { type FindLoansDto, findLoansSchema } from './dto/find-loans.dto.js';
 
 @Controller('loans')
 export class LoansController {

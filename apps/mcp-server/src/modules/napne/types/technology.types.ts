@@ -13,7 +13,6 @@ export type NapneTechnology = {
   quantity: number;
   availableQuantity: number;
   status: TechnologyStatus;
-  campusId: string;
   createdAt: Date;
   updatedAt: Date;
 };

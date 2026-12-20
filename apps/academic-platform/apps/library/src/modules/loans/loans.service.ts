@@ -26,12 +26,6 @@ export class LoansService {
 
       if (!material) throw new NotFoundException('Material not found');
 
-      if (material.campusId !== dto.campusId) {
-        throw new BadRequestException(
-          'Material does not belong to the informed campus',
-        );
-      }
-
       const stockUpdate = await tx.material.updateMany({
         where: {
           id: dto.materialId,
@@ -49,7 +43,6 @@ export class LoansService {
           userId: dto.userId,
           materialId: dto.materialId,
           dueDate,
-          campusId: dto.campusId,
         },
         include: { material: true },
       });
@@ -62,7 +55,6 @@ export class LoansService {
         userId: dto?.userId,
         materialId: dto?.materialId,
         status: dto?.status,
-        campusId: dto?.campusId,
       },
       include: { material: true },
       orderBy: { createdAt: 'desc' },

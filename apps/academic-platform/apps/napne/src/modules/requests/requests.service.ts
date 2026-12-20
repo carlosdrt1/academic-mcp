@@ -15,18 +15,13 @@ export class RequestsService {
 
   async create(dto: CreateRequestDto) {
     if (dto.technologyId) {
-      const technology = await this.prismaService.assistiveTechnology.findUnique({
-        where: { id: dto.technologyId },
-      });
+      const technology =
+        await this.prismaService.assistiveTechnology.findUnique({
+          where: { id: dto.technologyId },
+        });
 
       if (!technology) {
         throw new NotFoundException('Assistive technology not found');
-      }
-
-      if (technology.campusId !== dto.campusId) {
-        throw new BadRequestException(
-          'Assistive technology does not belong to the informed campus',
-        );
       }
     }
 
@@ -39,7 +34,6 @@ export class RequestsService {
   async findAll(dto: FindRequestsDto) {
     return this.prismaService.request.findMany({
       where: {
-        campusId: dto?.campusId,
         status: dto?.status,
         priority: dto?.priority,
         category: dto?.category,

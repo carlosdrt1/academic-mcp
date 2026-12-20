@@ -34,14 +34,11 @@ model Material {
   totalQuantity      Int      @default(1)
   availableQuantity  Int      @default(1)
 
-  campusId           String   @default("acopiara")
-
   loans              Loan[]
 
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  @@index([campusId])
   @@index([title])
   @@index([category])
   @@index([accessibleFormat])
@@ -58,8 +55,6 @@ model Loan {
 
   materialId     String     @db.Uuid
   material       Material   @relation(fields: [materialId], references: [id])
-
-  campusId       String     @default("acopiara")
 
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
@@ -78,12 +73,9 @@ model Solicitation {
   requesterId      String?
   status           SolicitationStatus @default(OPEN)
 
-  campusId         String             @default("acopiara")
-
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
 
-  @@index([campusId])
   @@index([status])
   @@index([requestingSector])
   @@map("solicitations")

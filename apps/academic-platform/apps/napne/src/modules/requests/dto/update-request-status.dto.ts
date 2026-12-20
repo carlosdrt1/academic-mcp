@@ -5,6 +5,4 @@ export const updateRequestStatusSchema = z.strictObject({
   status: z.enum(RequestStatus),
 });
 
-export type UpdateRequestStatusDto = z.infer<
-  typeof updateRequestStatusSchema
->;
+export type UpdateRequestStatusDto = z.infer<typeof updateRequestStatusSchema>;

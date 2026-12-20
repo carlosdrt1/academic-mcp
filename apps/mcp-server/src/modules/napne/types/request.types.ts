@@ -33,7 +33,6 @@ export type NapneRequest = {
   category: string;
   priority: RequestPriority;
   status: RequestStatus;
-  campusId: string;
   requesterId?: string | null;
   technologyId?: string | null;
   technology?: NapneTechnology | null;

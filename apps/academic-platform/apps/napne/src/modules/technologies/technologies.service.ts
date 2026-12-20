@@ -35,7 +35,6 @@ export class TechnologiesService {
   async findAll(dto: FindTechnologiesDto) {
     return this.prismaService.assistiveTechnology.findMany({
       where: {
-        campusId: dto?.campusId,
         status: dto?.status,
         type: dto?.type,
         name: dto?.name

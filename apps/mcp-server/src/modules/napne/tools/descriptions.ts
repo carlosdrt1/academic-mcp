@@ -6,11 +6,11 @@ import {
 const descriptions: Record<string, ToolDescription> = {
   napne_list_technologies: {
     concise:
-      'Lists NAPNE assistive technologies with optional filters by name, type, status, and campus.',
+      'Lists NAPNE assistive technologies with optional filters by name, type, and status.',
 
     moderate: `
       Retrieves assistive technologies managed by NAPNE.
-      Supports filtering by name, type, status, and campus.
+      Supports filtering by name, type, and status.
       Helps users identify available resources for accessibility support.
     `,
 
@@ -21,7 +21,6 @@ const descriptions: Record<string, ToolDescription> = {
       - Name: searches technologies by their name (case-insensitive).
       - Type: filters technologies by their type.
       - Status: AVAILABLE, IN_USE, UNDER_MAINTENANCE, or UNAVAILABLE.
-      - Campus ID: filters technologies by campus. Defaults to 'acopiara' when omitted.
 
       Each technology includes its name, description, type, quantities, and current status.
 
@@ -32,12 +31,11 @@ const descriptions: Record<string, ToolDescription> = {
   },
 
   napne_get_technology: {
-    concise:
-      'Retrieves a NAPNE assistive technology by its ID.',
+    concise: 'Retrieves a NAPNE assistive technology by its ID.',
 
     moderate: `
       Retrieves detailed information about a specific assistive technology using its unique ID.
-      Returns the technology's name, description, type, quantities, status, and campus.
+      Returns the technology's name, description, type, quantities, and status.
     `,
 
     detailed: `
@@ -50,7 +48,6 @@ const descriptions: Record<string, ToolDescription> = {
       - Name, description, and type.
       - Total quantity and available quantity.
       - Current status: AVAILABLE, IN_USE, UNDER_MAINTENANCE, or UNAVAILABLE.
-      - Campus ID.
 
       Use this tool when detailed information about a particular assistive technology is needed, especially to confirm availability.
 
@@ -65,7 +62,7 @@ const descriptions: Record<string, ToolDescription> = {
     moderate: `
       Registers a new assistive technology managed by NAPNE.
       Requires a name, description, and type.
-      Supports quantities, status, and campus.
+      Supports quantities and status.
     `,
 
     detailed: `
@@ -80,7 +77,6 @@ const descriptions: Record<string, ToolDescription> = {
       - Quantity: total number of units. Defaults to 1.
       - Available quantity: number of units available. Defaults to the total quantity. Cannot exceed the total quantity.
       - Status: AVAILABLE, IN_USE, UNDER_MAINTENANCE, or UNAVAILABLE. Defaults to AVAILABLE.
-      - Campus ID: campus where the technology belongs. Defaults to 'acopiara'.
 
       Use this tool to register new assistive technologies such as equipment, software, and materials for accessibility support.
 
@@ -89,7 +85,8 @@ const descriptions: Record<string, ToolDescription> = {
   },
 
   napne_update_technology: {
-    concise: 'Updates the information of an existing NAPNE assistive technology.',
+    concise:
+      'Updates the information of an existing NAPNE assistive technology.',
 
     moderate: `
       Updates an existing NAPNE assistive technology.
@@ -145,11 +142,11 @@ const descriptions: Record<string, ToolDescription> = {
 
   napne_list_requests: {
     concise:
-      'Lists NAPNE requests with optional filters by status, priority, category, requester, technology, and campus.',
+      'Lists NAPNE requests with optional filters by status, priority, category, requester, and technology.',
 
     moderate: `
       Retrieves requests registered in the NAPNE system.
-      Supports filtering by status, priority, category, requester ID, technology ID, and campus.
+      Supports filtering by status, priority, category, requester ID, and technology ID.
       Each request includes the associated assistive technology information.
     `,
 
@@ -162,7 +159,6 @@ const descriptions: Record<string, ToolDescription> = {
       - Category: filters requests by their category.
       - Requester ID: retrieves requests of a specific requester.
       - Technology ID: retrieves requests associated with a specific assistive technology.
-      - Campus ID: filters requests by campus.
 
       Each request includes its title, description, category, priority, status, and the associated assistive technology, when available.
 
@@ -173,7 +169,8 @@ const descriptions: Record<string, ToolDescription> = {
   },
 
   napne_get_request: {
-    concise: 'Retrieves a specific NAPNE request by its ID, including its follow-ups.',
+    concise:
+      'Retrieves a specific NAPNE request by its ID, including its follow-ups.',
 
     moderate: `
       Retrieves detailed information about a specific NAPNE request using its unique ID.
@@ -190,7 +187,7 @@ const descriptions: Record<string, ToolDescription> = {
       - Title, description, and category.
       - Priority: LOW, MEDIUM, HIGH, or URGENT.
       - Current status: OPEN, UNDER_REVIEW, IN_PROGRESS, COMPLETED, or CANCELLED.
-      - Requester ID and campus, when available.
+      - Requester ID.
       - Associated assistive technology, when available.
       - Follow-ups registered for the request, ordered by date.
 
@@ -207,7 +204,7 @@ const descriptions: Record<string, ToolDescription> = {
     moderate: `
       Registers a new request in the NAPNE system.
       Requires a title, description, and category.
-      Supports priority, requester ID, an optional associated technology, and campus.
+      Supports priority, requester ID, an optional associated technology.
     `,
 
     detailed: `
@@ -221,10 +218,9 @@ const descriptions: Record<string, ToolDescription> = {
       Optional information:
       - Priority: LOW, MEDIUM, HIGH, or URGENT. Defaults to MEDIUM.
       - Requester ID: identifier of the user responsible for the request.
-      - Technology ID: UUID of an existing assistive technology associated with the request. Must belong to the same campus.
-      - Campus ID: campus related to the request. Defaults to 'acopiara'.
+      - Technology ID: UUID of an existing assistive technology associated with the request.
 
-      The operation fails when the informed technology does not exist or does not belong to the informed campus.
+      The operation fails when the informed technology does not exist.
 
       Use this tool to register accessibility support requests made by the academic community.
 
@@ -292,8 +288,7 @@ const descriptions: Record<string, ToolDescription> = {
   },
 
   napne_list_follow_ups: {
-    concise:
-      'Lists the follow-ups of a NAPNE request, ordered by date.',
+    concise: 'Lists the follow-ups of a NAPNE request, ordered by date.',
 
     moderate: `
       Retrieves the follow-ups registered for a specific NAPNE request using its unique ID.

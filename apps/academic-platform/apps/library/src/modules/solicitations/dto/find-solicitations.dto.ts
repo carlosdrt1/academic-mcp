@@ -6,7 +6,6 @@ export const findSolicitationsSchema = z
     status: z.enum(SolicitationStatus),
     requestingSector: z.string().min(1),
     requesterId: z.string().min(1),
-    campusId: z.string().min(1),
   })
   .partial()
   .optional();

@@ -41,7 +41,9 @@ export class MaterialsController {
   }
 
   @Post()
-  async create(@Body({ schema: createMaterialSchema }) data: CreateMaterialDto) {
+  async create(
+    @Body({ schema: createMaterialSchema }) data: CreateMaterialDto,
+  ) {
     return this.materialsService.create(data);
   }
 

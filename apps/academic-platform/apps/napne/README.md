@@ -12,26 +12,26 @@ API NestJS para cadastro de tecnologias assistivas, registro de demandas de aces
 
 ## Endpoints
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| POST | `/technologies` | Cadastrar tecnologia assistiva |
-| GET | `/technologies` | Listar e filtrar tecnologias |
-| GET | `/technologies/:id` | Consultar tecnologia |
-| PATCH | `/technologies/:id` | Atualizar tecnologia e disponibilidade |
-| DELETE | `/technologies/:id` | Remover tecnologia sem demandas vinculadas |
-| POST | `/requests` | Registrar demanda |
-| GET | `/requests` | Listar e filtrar demandas |
-| GET | `/requests/:id` | Consultar demanda e acompanhamentos |
-| PATCH | `/requests/:id/status` | Atualizar status da demanda |
-| POST | `/requests/:id/follow-ups` | Registrar acompanhamento |
-| GET | `/requests/:id/follow-ups` | Listar acompanhamentos |
-| GET | `/health/live` | Verificar se a aplicação está ativa |
-| GET | `/health/ready` | Verificar disponibilidade da aplicação e do banco |
+| Método | Endpoint                   | Descrição                                         |
+| ------ | -------------------------- | ------------------------------------------------- |
+| POST   | `/technologies`            | Cadastrar tecnologia assistiva                    |
+| GET    | `/technologies`            | Listar e filtrar tecnologias                      |
+| GET    | `/technologies/:id`        | Consultar tecnologia                              |
+| PATCH  | `/technologies/:id`        | Atualizar tecnologia e disponibilidade            |
+| DELETE | `/technologies/:id`        | Remover tecnologia sem demandas vinculadas        |
+| POST   | `/requests`                | Registrar demanda                                 |
+| GET    | `/requests`                | Listar e filtrar demandas                         |
+| GET    | `/requests/:id`            | Consultar demanda e acompanhamentos               |
+| PATCH  | `/requests/:id/status`     | Atualizar status da demanda                       |
+| POST   | `/requests/:id/follow-ups` | Registrar acompanhamento                          |
+| GET    | `/requests/:id/follow-ups` | Listar acompanhamentos                            |
+| GET    | `/health/live`             | Verificar se a aplicação está ativa               |
+| GET    | `/health/ready`            | Verificar disponibilidade da aplicação e do banco |
 
 Filtros disponíveis:
 
-- `GET /technologies?status=AVAILABLE&type=SCREEN_READER&campusId=acopiara`
-- `GET /requests?status=OPEN&priority=HIGH&campusId=acopiara`
+- `GET /technologies?status=AVAILABLE&type=SCREEN_READER`
+- `GET /requests?status=OPEN&priority=HIGH`
 
 ## Integração ao monorepo
 
@@ -62,7 +62,6 @@ Esta pasta foi montada como uma aplicação do mesmo monorepo da Library API. El
 ## Regras implementadas
 
 - A quantidade disponível não pode ser maior que a quantidade total da tecnologia.
-- Uma demanda pode referenciar uma tecnologia assistiva cadastrada no mesmo campus.
 - Uma tecnologia não pode ser removida enquanto existirem demandas vinculadas a ela.
 - Demandas em status `COMPLETED` ou `CANCELLED` são finais e não podem ter o status alterado novamente.
 - Acompanhamentos são registrados dentro de uma demanda existente e são excluídos em cascata se a demanda for removida diretamente no banco.

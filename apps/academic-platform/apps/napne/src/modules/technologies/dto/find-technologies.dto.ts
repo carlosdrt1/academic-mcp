@@ -6,7 +6,6 @@ export const findTechnologiesSchema = z
     status: z.enum(TechnologyStatus),
     type: z.string().min(1),
     name: z.string().min(1),
-    campusId: z.string().min(1),
   })
   .partial()
   .optional();

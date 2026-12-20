@@ -9,7 +9,6 @@ export const createMaterialSchema = z.strictObject({
   accessibleFormat: z.string().optional(),
   totalQuantity: z.number().int().positive().default(1),
   availableQuantity: z.number().int().nonnegative().optional(),
-  campusId: z.string().min(1).default('acopiara'),
 });
 
 export type CreateMaterialDto = z.infer<typeof createMaterialSchema>;

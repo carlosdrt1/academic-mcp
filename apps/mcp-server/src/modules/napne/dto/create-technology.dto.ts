@@ -8,7 +8,6 @@ export const createTechnologySchema = z.strictObject({
   quantity: z.number().int().positive().default(1),
   availableQuantity: z.number().int().nonnegative().optional(),
   status: z.enum(TechnologyStatus).default(TechnologyStatus.AVAILABLE),
-  campusId: z.string().min(1).default('acopiara'),
 });
 
 export type CreateTechnologyDto = z.infer<typeof createTechnologySchema>;

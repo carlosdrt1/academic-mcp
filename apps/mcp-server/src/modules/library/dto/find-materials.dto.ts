@@ -6,7 +6,6 @@ export const findMaterialsSchema = z
     category: z.string().min(1),
     type: z.string().min(1),
     accessibleFormat: z.string().min(1),
-    campusId: z.string().min(1),
   })
   .partial()
   .optional();

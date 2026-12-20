@@ -6,11 +6,11 @@ import {
 const descriptions: Record<string, ToolDescription> = {
   library_list_materials: {
     concise:
-      'Lists library materials with optional filters by title, category, type, accessible format, and campus.',
+      'Lists library materials with optional filters by title, category, type, and accessible format.',
 
     moderate: `
       Retrieves materials registered in the institutional library.
-      Supports filtering by title, category, type, accessible format, and campus.
+      Supports filtering by title, category, type, and accessible format.
       Helps users find bibliographic and academic materials available for loan.
     `,
 
@@ -22,7 +22,6 @@ const descriptions: Record<string, ToolDescription> = {
       - Category: filters materials by their category.
       - Type: filters materials by their type.
       - Accessible format: filters materials available in an accessible format.
-      - Campus ID: filters materials by campus. Defaults to 'acopiara' when omitted.
 
       Each material includes its title, author, category, description, total quantity, and available quantity.
 
@@ -37,7 +36,7 @@ const descriptions: Record<string, ToolDescription> = {
 
     moderate: `
       Retrieves detailed information about a specific library material using its unique ID.
-      Returns the material's title, author, category, description, quantities, and campus.
+      Returns the material's title, author, category, description, and quantities.
     `,
 
     detailed: `
@@ -51,7 +50,6 @@ const descriptions: Record<string, ToolDescription> = {
       - Category and type.
       - Accessible format, when available.
       - Total quantity and available quantity of copies.
-      - Campus ID.
 
       Use this tool when detailed information about a particular material is needed, especially to confirm availability before creating a loan.
 
@@ -61,12 +59,12 @@ const descriptions: Record<string, ToolDescription> = {
 
   library_create_material: {
     concise:
-      'Creates a library material with its title, category, quantities, and campus.',
+      'Creates a library material with its title, category, and quantities.',
 
     moderate: `
       Registers a new material in the institutional library.
       Requires a title and category.
-      Supports author, type, description, accessible format, quantities, and campus.
+      Supports author, type, description, accessible format, and quantities.
     `,
 
     detailed: `
@@ -83,7 +81,6 @@ const descriptions: Record<string, ToolDescription> = {
       - Accessible format: indicates the material is available in an accessible format.
       - Total quantity: total number of copies. Defaults to 1.
       - Available quantity: number of copies available for loan. Defaults to the total quantity.
-      - Campus ID: campus where the material belongs. Defaults to 'acopiara'.
 
       Use this tool to register new bibliographic and academic materials in the library catalog.
 
@@ -96,7 +93,7 @@ const descriptions: Record<string, ToolDescription> = {
 
     moderate: `
       Updates an existing library material.
-      Allows partial changes to its title, author, category, type, description, accessible format, total quantity, and campus.
+      Allows partial changes to its title, author, category, type, description, accessible format, and total quantity.
       Only the fields provided in the request are modified.
     `,
 
@@ -113,7 +110,6 @@ const descriptions: Record<string, ToolDescription> = {
       - Description: material description.
       - Accessible format: indicates the material is available in an accessible format.
       - Total quantity: total number of copies.
-      - Campus ID: campus where the material belongs.
 
       Only the fields provided in the request are modified. Omitted fields retain their current values.
       The available quantity cannot be changed through this operation; it is managed by loan and return operations.
@@ -151,11 +147,11 @@ const descriptions: Record<string, ToolDescription> = {
 
   library_list_loans: {
     concise:
-      'Lists library loans with optional filters by user, material, status, and campus.',
+      'Lists library loans with optional filters by user, material, and status.',
 
     moderate: `
       Retrieves loans registered in the institutional library.
-      Supports filtering by user ID, material ID, status, and campus.
+      Supports filtering by user ID, material ID, and status.
       Each loan includes the associated material information.
     `,
 
@@ -166,7 +162,6 @@ const descriptions: Record<string, ToolDescription> = {
       - User ID: retrieves loans of a specific user.
       - Material ID: retrieves loans of a specific material.
       - Status: ACTIVE, RETURNED, OVERDUE, or CANCELLED.
-      - Campus ID: filters loans by campus.
 
       Each loan includes its user, dates, status, and the associated material information.
 
@@ -219,13 +214,11 @@ const descriptions: Record<string, ToolDescription> = {
       - User ID: identifier of the user requesting the loan.
       - Material ID: UUID of the material to be borrowed.
       - Due date: loan due date in ISO 8601 datetime format, including timezone offset. Must be in the future.
-      - Campus ID: campus where the loan occurs. Defaults to 'acopiara'. The material must belong to the same campus.
 
       When the loan is created, the material's available quantity is decremented by one.
 
       The operation fails when:
       - The material does not exist.
-      - The material does not belong to the informed campus.
       - There are no available copies of the material.
 
       Use this tool to register material borrowals by institutional users.
@@ -295,11 +288,11 @@ const descriptions: Record<string, ToolDescription> = {
 
   library_list_solicitations: {
     concise:
-      'Lists library purchase solicitations with optional filters by status, requesting sector, requester, and campus.',
+      'Lists library purchase solicitations with optional filters by status, requesting sector, and requester.',
 
     moderate: `
       Retrieves purchase solicitations registered in the institutional library.
-      Supports filtering by status, requesting sector, requester ID, and campus.
+      Supports filtering by status, requesting sector, and requester ID.
       Helps users track open, under review, fulfilled, rejected, or cancelled solicitations.
     `,
 
@@ -310,7 +303,6 @@ const descriptions: Record<string, ToolDescription> = {
       - Status: OPEN, UNDER_REVIEW, FULFILLED, REJECTED, or CANCELLED.
       - Requesting sector: searches solicitations by their requesting sector (case-insensitive).
       - Requester ID: retrieves solicitations of a specific requester.
-      - Campus ID: filters solicitations by campus.
 
       Use this tool to monitor acquisition requests for new materials, understanding their current status and origin.
 
@@ -351,7 +343,7 @@ const descriptions: Record<string, ToolDescription> = {
     moderate: `
       Registers a new purchase solicitation in the institutional library.
       Requires a title, description, and requesting sector.
-      A requester ID and campus can be optionally informed.
+      A requester ID can be optionally informed.
     `,
 
     detailed: `
@@ -364,7 +356,6 @@ const descriptions: Record<string, ToolDescription> = {
 
       Optional information:
       - Requester ID: identifier of the user responsible for the solicitation.
-      - Campus ID: campus related to the solicitation. Defaults to 'acopiara'.
 
       Use this tool to register acquisition requests for new materials made by institutional sectors.
 
@@ -403,8 +394,7 @@ const descriptions: Record<string, ToolDescription> = {
   },
 
   library_update_solicitation_status: {
-    concise:
-      'Updates the status of an existing library purchase solicitation.',
+    concise: 'Updates the status of an existing library purchase solicitation.',
 
     moderate: `
       Updates the status of a library purchase solicitation.

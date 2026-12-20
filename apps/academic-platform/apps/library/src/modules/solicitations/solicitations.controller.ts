@@ -27,9 +27,7 @@ import {
 
 @Controller('solicitations')
 export class SolicitationsController {
-  constructor(
-    private readonly solicitationsService: SolicitationsService,
-  ) {}
+  constructor(private readonly solicitationsService: SolicitationsService) {}
 
   @Get()
   async getSolicitations(

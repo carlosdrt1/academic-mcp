@@ -26,7 +26,6 @@ export class MaterialsService {
   async findAll(dto: FindMaterialsDto) {
     return this.prismaService.material.findMany({
       where: {
-        campusId: dto?.campusId,
         category: dto?.category,
         type: dto?.type,
         accessibleFormat: dto?.accessibleFormat,
