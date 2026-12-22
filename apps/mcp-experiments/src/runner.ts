@@ -2,11 +2,13 @@ import { Tool } from '@modelcontextprotocol/client';
 import { OllamaClient } from './clients/ollama.client.js';
 import { Scenario } from './types/scenarios.types.js';
 import { evaluateScenario } from './evaluators/deterministic-evaluator.js';
+import { Evaluator } from './evaluators/llm-evaluator.js';
 
 export async function executeScenario(
   tools: Tool[],
   scenario: Scenario,
   ollama: OllamaClient,
+  evaluator: Evaluator,
 ) {
   console.log(`[RUNNER] Running scenario: ${scenario.id}`);
   console.log(`[RUNNER] Scenario prompt: ${scenario.prompt}`);
@@ -16,10 +18,8 @@ export async function executeScenario(
     scenario.expectedTools.map((tool) => tool.name),
   );
 
-  const { completed, toolCalls, metrics, history } = await ollama.chat(
-    scenario.prompt,
-    tools,
-  );
+  const { completed, executionError, toolCalls, metrics, history } =
+    await ollama.chat(scenario.prompt, tools);
 
   const evaluation = evaluateScenario(
     scenario.expectedTools,
@@ -31,8 +31,22 @@ export async function executeScenario(
     '\n[RESULT] Tools called:',
     toolCalls.map(({ name }) => name),
   );
-  console.log('[RESULT] Evaluation:', evaluation);
   console.log('[RESULT] Deterministic evaluation:', evaluation);
+
+  const toolsToEvaluate = metrics.tools.executions.map(
+    ({ durationMs, ...rest }) => rest,
+  );
+
+  console.log('\n[INFO] running llm evaluation');
+  const llmEvaluation = await evaluator.evaluate({
+    scenario: {
+      name: scenario.name,
+      prompt: scenario.prompt,
+      expectedTools: scenario.expectedTools,
+    },
+    toolExecutions: toolsToEvaluate,
+    history,
+  });
 
   return {
     scenario: {
@@ -46,10 +60,12 @@ export async function executeScenario(
     execution: {
       completed,
       toolCalls,
+      error: executionError,
     },
 
     evaluation: {
       deterministicEvaluation: evaluation,
+      llmEvaluation,
     },
 
     metrics,
